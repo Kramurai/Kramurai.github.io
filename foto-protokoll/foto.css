@@ -1,0 +1,16 @@
+.fp-file{position:absolute;width:1px;height:1px;opacity:0}
+.fp-file:focus-visible+*,.gc-actions:has(.fp-file:focus-visible) .fp-add{outline:3px solid #b8462e;outline-offset:2px}
+.fp-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:14px}
+.fp-list li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;border:1.5px solid #8fae9e;border-radius:12px;padding:10px}
+.fp-list img{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#e4efe7}
+.fp-list label{font-weight:700;display:block;margin-bottom:4px}
+.fp-list input{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1.5px solid #6f9482;border-radius:10px}
+.fp-list .linkish{padding:8px 0 2px}
+.fp-doc h2{font-size:1.5rem;margin:0 0 4px;color:#111}
+.fp-doc .fp-notes{white-space:pre-wrap;margin:14px 0}
+.fp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fp-grid figure{margin:0;break-inside:avoid}
+.fp-grid img{display:block;width:100%;max-height:105mm;object-fit:contain;object-position:left top}
+.fp-grid figcaption{font-size:.92rem;margin-top:4px;overflow-wrap:anywhere}
+.fp-foot{font-size:.8rem;color:#444;margin-top:18px!important}
+@media print{.fp-doc[hidden]{display:block!important}}

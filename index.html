@@ -4,30 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kramurai – Was steht dir noch zu? Kostenloser Geld-zurück-Check</title>
-  <meta name="description" content="Kramurai zeigt dir mit zehn kurzen Fragen, wo noch Geld für dich liegt, und hilft mit Fristen, Briefen und Vordrucken. Kostenlos und ohne Anmeldung.">
+  <meta name="description" content="Kramurai zeigt dir, wo noch Geld für dich liegt, und hilft mit Fristen, Briefen und Vordrucken. Kostenlos und ohne Anmeldung.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://kramurai.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kramurai">
   <meta property="og:locale" content="de_DE">
   <meta property="og:title" content="Kramurai – Was steht dir noch zu? Kostenloser Geld-zurück-Check">
-  <meta property="og:description" content="Kramurai zeigt dir mit zehn kurzen Fragen, wo noch Geld für dich liegt, und hilft mit Fristen, Briefen und Vordrucken. Kostenlos und ohne Anmeldung.">
+  <meta property="og:description" content="Kramurai zeigt dir, wo noch Geld für dich liegt, und hilft mit Fristen, Briefen und Vordrucken. Kostenlos und ohne Anmeldung.">
   <meta property="og:url" content="https://kramurai.github.io/">
   <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Kramurai: Was steht dir noch zu? Zehn kurze Fragen. Daneben der Kramurai-Rabe.">
+  <meta property="og:image:alt" content="Kramurai: Was steht dir noch zu? Daneben der Kramurai-Rabe.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kramurai – Was steht dir noch zu? Kostenloser Geld-zurück-Check">
-  <meta name="twitter:description" content="Kramurai zeigt dir mit zehn kurzen Fragen, wo noch Geld für dich liegt, und hilft mit Fristen, Briefen und Vordrucken. Kostenlos und ohne Anmeldung.">
+  <meta name="twitter:description" content="Kramurai zeigt dir, wo noch Geld für dich liegt, und hilft mit Fristen, Briefen und Vordrucken. Kostenlos und ohne Anmeldung.">
   <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
-  <meta name="twitter:image:alt" content="Kramurai: Was steht dir noch zu? Zehn kurze Fragen. Daneben der Kramurai-Rabe.">
+  <meta name="twitter:image:alt" content="Kramurai: Was steht dir noch zu? Daneben der Kramurai-Rabe.">
 
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/register-theme.css?v=20261010-claim-v1">
   <style id="kramurai-raven-home">
-  .home-main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  .home-main{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .home-card-main{grid-column:1/-1}
+  .home-old{margin-top:16px}
+  .home-old summary{cursor:pointer;font-weight:700;padding:10px 2px}
   .home-card{display:flex;flex-direction:column;background:#fff;border:2px solid #527765;border-top:4px solid #b8462e;border-radius:18px;padding:24px;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
   .home-card:hover{border-color:#1b6258}
   .home-card h3{font-size:1.45rem;line-height:1.2;margin:0 0 8px}
@@ -84,8 +87,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261010-brand-v4" sizes="180x180">
   <meta name="application-name" content="Kramurai">
   <meta name="apple-mobile-web-app-title" content="Kramurai">
-  <link rel="stylesheet" href="/assets/statistics.css?v=20261018-1">
-  <script defer src="/assets/statistics.js?v=20261120-battery-pin-v1"></script>
+  <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
+  <script defer src="/assets/statistics.js?v=20261227-slot"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -127,7 +130,7 @@
       </a>
       <nav class="main-nav" aria-label="Hauptnavigation">
         <a href="/geld-zurueck-check/">Geld-zurück-Check</a>
-        <a href="#formulare">Weitere Helfer</a>
+        <a href="/foto-protokoll/">Foto-Protokoll</a>
         <a href="#warum">Warum Kramurai?</a>
       </nav>
     </div>
@@ -139,7 +142,7 @@
         <div class="hero-copy">
           <div class="eyebrow">Kostenlos · ohne Anmeldung · direkt im Browser</div>
           <h1>Was steht dir<br><span>noch zu?</span></h1>
-          <p class="lead">Zehn kurze Fragen zeigen dir, wo vielleicht noch Geld für dich liegt: von der Kaution bis zum vergessenen Gutschein.</p>
+          <p class="lead">Kreuze an, was auf dich zutrifft, und sieh nach, wo vielleicht noch Geld für dich liegt.</p>
           <div class="actions">
             <a class="button primary" href="/geld-zurueck-check/">Check starten</a>
             <a class="button secondary" href="#helfer">Alle Helfer</a>
@@ -155,23 +158,40 @@
       </div>
     </section>
 
+    <div class="wrap" data-statistics-slot></div>
+
     <section class="wrap content-section" id="helfer">
       <div class="section-heading">
         <div>
           <span class="section-kicker">Geld zurückholen</span>
-          <h2>Finden, prüfen, Brief schreiben</h2>
+          <h2>Direkt zum passenden Helfer</h2>
         </div>
       </div>
       <div class="home-main">
         <a class="home-card home-card-main" href="/geld-zurueck-check/">
           <h3>Geld-zurück-Check</h3>
-          <p>Kaution, Nebenkosten, Gutscheine, Zuzahlungen, Strom, Bahn, Flug und mehr. Mit Fristen und fertigen Briefen.</p>
+          <p>13 Themen von Kaution bis Flugverspätung. Ankreuzen, Fristen sehen, Brief erstellen.</p>
           <span class="card-link">Check starten →</span>
         </a>
+        <a class="home-card" href="/nebenkosten-frist/">
+          <h3>Nebenkosten: zu spät?</h3>
+          <p>Zwei Daten eintragen und sehen, ob du die Nachzahlung zurückweisen kannst.</p>
+          <span class="card-link">Frist prüfen →</span>
+        </a>
+        <a class="home-card" href="/internet-ausfall-entschaedigung/">
+          <h3>Internet ausgefallen</h3>
+          <p>Entschädigung berechnen und beim Anbieter einfordern.</p>
+          <span class="card-link">Betrag berechnen →</span>
+        </a>
+        <a class="home-card" href="/kaution-zurueckfordern/">
+          <h3>Kaution zurückfordern</h3>
+          <p>Brief an den Vermieter, mit Frist und Zinsen.</p>
+          <span class="card-link">Brief erstellen →</span>
+        </a>
         <a class="home-card" id="batterie" href="/entsorgungsnachweis-starterbatterie/">
-          <h3>Pfand für Starterbatterien</h3>
-          <p>Vordruck für die Annahmestelle, damit der Onlinehändler die 7,50 € Pfand erstattet.</p>
-          <span class="card-link">Vordruck öffnen →</span>
+          <h3>Batteriepfand</h3>
+          <p>Vordruck für die Annahmestelle, damit der Onlinehändler 7,50 € erstattet.</p>
+          <span class="card-link">Vordruck laden →</span>
         </a>
       </div>
     </section>
@@ -179,18 +199,25 @@
     <section class="wrap content-section" id="formulare">
       <div class="section-heading compact">
         <div>
-          <span class="section-kicker">Weitere Helfer</span>
+          <span class="section-kicker">Festhalten</span>
           <h2>Wenn du denkst: „Dafür müsste es doch ein Formular geben.“</h2>
-          <p>Zustand, Fotos und Zubehör festhalten und als PDF speichern.</p>
         </div>
       </div>
-      <ul class="home-more">
-        <li><a id="reparatur" href="/reparatur-dokumentieren/">Gerät zur Reparatur geben</a></li>
-        <li><a id="router" href="/router-zurueckgeben/">Router oder Mietgerät zurückgeben</a></li>
-        <li><a id="trade-in" href="/handy-trade-in-dokumentieren/">Handy ans Ankaufportal schicken</a></li>
-        <li><a id="autoverkauf" href="/autoverkauf-dokumentieren/">Auto privat verkaufen</a></li>
-        <li><a id="retoure" href="/retoure-dokumentieren/">Retoure verschicken</a></li>
-      </ul>
+      <a class="home-card" href="/foto-protokoll/">
+        <h3>Foto-Protokoll</h3>
+        <p>Fotos und Notizen in einem PDF, zum Beispiel für Retoure, Reparatur, Mietwagen, Verkauf oder Wohnungsübergabe.</p>
+        <span class="card-link">Protokoll anlegen →</span>
+      </a>
+      <details class="home-old">
+        <summary>Gespeicherte Vorgänge aus älteren Helfern öffnen</summary>
+        <ul class="home-more">
+          <li><a id="reparatur" href="/reparatur-dokumentieren/">Reparatur</a></li>
+          <li><a id="router" href="/router-zurueckgeben/">Router oder Mietgerät</a></li>
+          <li><a id="trade-in" href="/handy-trade-in-dokumentieren/">Handyverkauf</a></li>
+          <li><a id="autoverkauf" href="/autoverkauf-dokumentieren/">Autoverkauf</a></li>
+          <li><a id="retoure" href="/retoure-dokumentieren/">Retoure</a></li>
+        </ul>
+      </details>
     </section>
 
     <section class="trust-section" id="warum">

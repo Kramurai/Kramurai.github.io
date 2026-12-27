@@ -82,7 +82,8 @@
     + '<p class="statistics-status" role="status"></p>'
     + '<div class="statistics-actions"><button type="button" data-statistics="deny">Ohne Statistik</button>'
     + '<button type="button" data-statistics="allow">Statistik erlauben</button></div>';
-  document.body.appendChild(panel);
+  // Seiten mit Platzhalter zeigen die Abfrage im Seitenfluss, damit sie keine Knöpfe verdeckt.
+  (document.querySelector('[data-statistics-slot]') || document.body).appendChild(panel);
   const settings = document.createElement('button');
   settings.type = 'button';
   settings.className = 'statistics-settings screen-only';
