@@ -20,8 +20,6 @@
   const topics = [
     {
       id: 'gutschein', yearEnd: true,
-      q: 'Liegt bei dir noch ein gekaufter oder geschenkter Gutschein?',
-      hint: 'Schau in Schubladen, E-Mails und Apps nach.',
       title: 'Gutschein einlösen', gain: 'Wert des Gutscheins',
       deadline: `Gutscheine aus ${Y - 3}: 31.12.${Y}`,
       steps: [
@@ -34,8 +32,6 @@
     },
     {
       id: 'steuer', yearEnd: true,
-      q: `Hast du für ein Jahr zwischen ${Y - 4} und ${Y - 1} als Arbeitnehmer keine Steuererklärung abgegeben?`,
-      hint: 'Auch Minijob neben der Ausbildung, Teilzeit oder ein Jobwechsel können sich lohnen.',
       title: 'Steuererklärung nachholen', gain: 'Ø 1.240 € Erstattung (2022)',
       deadline: `Freiwillige Erklärung für ${Y - 4}: 31.12.${Y}`,
       steps: [
@@ -49,8 +45,6 @@
     },
     {
       id: 'nebenkosten',
-      q: 'Hast du als Mieter im letzten Jahr eine Nebenkosten-Nachzahlung bekommen?',
-      hint: 'Entscheidend ist, wann die Abrechnung bei dir ankam.',
       title: 'Verspätete Nebenkostenabrechnung', gain: 'Ganze Nachzahlung',
       deadline: 'Einwände: 12 Monate ab Zugang',
       steps: [
@@ -63,8 +57,6 @@
     },
     {
       id: 'kaution',
-      q: 'Bist du ausgezogen und hast die Kaution noch nicht vollständig zurück?',
-      hint: 'Auch wenn der Auszug schon länger her ist.',
       title: 'Mietkaution zurückholen', gain: 'Kaution plus Zinsen',
       deadline: 'Verjährt in der Regel nach 3 Jahren zum Jahresende',
       steps: [
@@ -76,8 +68,6 @@
     },
     {
       id: 'zuzahlung',
-      q: 'Bist du gesetzlich versichert und zahlst oft in Apotheke, Praxis oder Klinik zu?',
-      hint: 'Es zählen die Zuzahlungen aller Angehörigen im Haushalt zusammen.',
       title: 'Zuzahlungen zurückholen', gain: 'Alles über deiner Grenze',
       deadline: 'Bis zu 4 Jahre rückwirkend',
       steps: [
@@ -90,8 +80,6 @@
     },
     {
       id: 'strom',
-      q: 'Hast du den Strom- oder Gasanbieter gewechselt oder bist umgezogen und wartest noch auf Geld?',
-      hint: 'Zum Beispiel auf die Schlussrechnung oder ein Guthaben.',
       title: 'Strom- oder Gasguthaben', gain: 'Dein Guthaben',
       deadline: 'Schlussrechnung: 6 Wochen, Auszahlung: 2 Wochen',
       steps: [
@@ -103,8 +91,6 @@
     },
     {
       id: 'bahn',
-      q: 'Bist du in den letzten drei Monaten mit dem Zug mindestens eine Stunde zu spät angekommen?',
-      hint: 'Es zählt die Ankunft am Ziel, auch nach einem verpassten Anschluss.',
       title: 'Bahn-Entschädigung', gain: '25 % oder 50 % vom Ticket',
       deadline: '3 Monate nach Ablauf des Tickets',
       steps: [
@@ -118,8 +104,6 @@
     },
     {
       id: 'flug', yearEnd: true,
-      q: `Hattest du seit Anfang ${Y - 3} einen Flug, der ausfiel oder mindestens drei Stunden zu spät ankam?`,
-      hint: 'Es geht um Flüge ab der EU oder mit einer EU-Airline in die EU.',
       title: 'Flug-Entschädigung', gain: '250 bis 600 € pro Person',
       deadline: `Flüge aus ${Y - 3}: 31.12.${Y}`,
       steps: [
@@ -132,8 +116,6 @@
     },
     {
       id: 'heizung',
-      q: 'Wohnst du zur Miete und jemand muss zum Ablesen der Heizung in deine Wohnung?',
-      hint: 'Gemeint sind Heizkörper oder Warmwasser in Häusern mit gemeinsamer Heizung.',
       title: 'Heizkosten kürzen', gain: '3 % der Heizkosten',
       deadline: 'Umrüstpflicht bis 31.12.2026',
       steps: [
@@ -145,9 +127,43 @@
       source: ['§ 12 HeizkostenV', LAW + 'heizkostenv/__12.html'], source2: ['§ 5 HeizkostenV', LAW + 'heizkostenv/__5.html']
     },
     {
+      id: 'internet',
+      title: 'Internet- oder Telefonausfall', gain: 'Ab 5 € pro Tag',
+      deadline: 'Ab dem dritten Tag nach deiner Meldung',
+      steps: [
+        'Störung sofort melden und Datum, Uhrzeit und Ticketnummer notieren.',
+        'Fällt der Anschluss komplett aus, gibt es für Tag 3 und 4 je 5 € oder 10 % des Monatspreises, ab Tag 5 je 10 € oder 20 %. Es zählt der höhere Betrag.',
+        'Kommt der Techniker nicht zum vereinbarten Termin, gibt es 10 € oder 20 % des Monatspreises.'
+      ],
+      note: 'Das gilt nicht bei höherer Gewalt oder wenn du den Ausfall selbst verursacht hast. Für langsames Internet gelten andere Regeln.',
+      source: ['Bundesnetzagentur', 'https://www.bundesnetzagentur.de/DE/Vportal/TK/InternetTelefon/Stoerung/start.html'], source2: ['§ 58 TKG', LAW + 'tkg_2021/__58.html'], letter: 'internet'
+    },
+    {
+      id: 'rundfunk',
+      title: 'Rundfunkbeitrag', gain: '18,36 € pro Monat (Stand 2026)',
+      deadline: 'Bis zu 3 Jahre rückwirkend',
+      steps: [
+        'Befreien lassen kannst du dich zum Beispiel mit Grundsicherung, Sozialhilfe oder mit BAföG, wenn du nicht bei deinen Eltern wohnst.',
+        'Die Befreiung gilt ab dem Beginn der Leistung, höchstens drei Jahre vor dem Antrag. Zu viel Gezahltes bekommst du zurück.',
+        'Antrag online ausfüllen und eine Kopie des Bescheids beilegen. Arbeitslosengeld und Wohngeld allein reichen nicht.'
+      ],
+      note: 'Liegt dein Einkommen weniger als einen Monatsbeitrag über der Grenze für Sozialleistungen, kannst du einen Härtefall beantragen.',
+      source: ['Beitragsservice', 'https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/empfaenger-von-sozialleistungen']
+    },
+    {
+      id: 'familie',
+      title: 'Kinderzuschlag und Wohngeld', gain: Y >= 2027 ? 'Bis zu 304 € pro Kind im Monat (2027)' : 'Bis zu 297 € pro Kind im Monat',
+      deadline: 'Wohngeld erst ab dem Monat des Antrags',
+      steps: [
+        'Kinderzuschlag gibt es für Familien, deren Einkommen für sie selbst, aber knapp nicht für die Kinder reicht. Nötig sind mindestens 900 € brutto im Monat, bei Alleinerziehenden 600 €.',
+        'Der KiZ-Lotse der Familienkasse zeigt dir in wenigen Minuten, ob sich ein Antrag lohnt.',
+        'Wohngeld gibt es auch ohne Kinder. Zuständig ist die Wohngeldstelle deiner Stadt oder deines Landkreises. Warte nicht, denn gezahlt wird ab dem Monat des Antrags.'
+      ],
+      note: 'Wer Grundsicherungsgeld bekommt, erhält diese Leistungen in der Regel nicht zusätzlich.',
+      source: ['KiZ-Lotse', 'https://www.arbeitsagentur.de/familie-und-kinder/kiz-lotse'], source2: ['Familienportal des Bundes', 'https://familienportal.de/familienportal/familienleistungen/kinderzuschlag']
+    },
+    {
       id: 'batterie',
-      q: 'Hast du eine Autobatterie online gekauft und 7,50 € Pfand bezahlt?',
-      hint: 'Auch für Motorrad, Wohnmobil oder Rasentraktor.',
       title: 'Batteriepfand zurückholen', gain: '7,50 € pro Batterie',
       deadline: 'Nachweis höchstens 2 Wochen alt',
       steps: [
@@ -159,9 +175,9 @@
     }
   ];
 
-  const answers = {};
-  let index = -1;
   const app = $('#check');
+  const tool = app.dataset.tool || '';
+  const chosen = new Set();
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -173,31 +189,14 @@
     n.append(...kids.filter(x => x != null && x !== false));
     return n;
   };
-  function show(node) {
+  function show(node, quiet) {
     app.replaceChildren(node);
-    $('.gc-list').hidden = index >= 0;
+    const list = $('.gc-list');
+    if (list && !tool) list.hidden = node !== picker;
     const h = $('h2', node);
+    if (quiet) return;
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
     app.scrollIntoView({ block: 'start' });
-  }
-
-  function question() {
-    const t = topics[index];
-    const pick = v => { answers[t.id] = v; index += 1; index < topics.length ? question() : results(); };
-    const btn = (v, label, cls) => el('button', { type: 'button', class: `answer ${cls}`, 'aria-pressed': answers[t.id] === v ? 'true' : 'false', onclick: () => pick(v) }, label);
-    show(el('div', { class: 'gc-card' },
-      el('div', { class: 'gc-progress' }, el('span', {}, `Frage ${index + 1} von ${topics.length}`),
-        el('progress', { max: topics.length, value: index + 1, 'aria-label': 'Fortschritt' })),
-      el('h2', {}, t.q), el('p', { class: 'gc-hint' }, t.hint),
-      el('div', { class: 'answers' }, btn('ja', 'Ja', 'yes'), btn('nein', 'Nein', 'no'), btn('unklar', 'Weiß ich nicht', 'maybe')),
-      el('button', { type: 'button', class: 'linkish', onclick: () => { index -= 1; index < 0 ? intro() : question(); } }, '← Zurück')
-    ));
-  }
-
-  function intro() {
-    index = -1;
-    show(introNode.cloneNode(true));
-    $('#start').addEventListener('click', () => { index = 0; question(); });
   }
 
   const link = (pair) => el('a', { href: pair[1], target: '_blank', rel: 'noopener noreferrer' }, pair[0]);
@@ -206,7 +205,7 @@
       el('ol', {}, ...t.steps.map(s => el('li', {}, s))),
       t.note && el('p', { class: 'gc-note' }, t.note),
       el('div', { class: 'gc-actions' },
-        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : 'Brief erstellen'),
+        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : 'Brief erstellen'),
         t.helper && el('a', { class: 'btn btn-primary', href: t.helper[1] }, t.helper[0]),
         t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender')),
       el('p', { class: 'gc-source' }, 'Quelle: ', link(t.source), t.source2 && ' · ', t.source2 && link(t.source2)));
@@ -217,21 +216,17 @@
   }
 
   function results() {
-    index = topics.length;
-    const by = v => topics.filter(t => answers[t.id] === v).sort((a, b) => (b.yearEnd && daysLeft <= 31 ? 1 : 0) - (a.yearEnd && daysLeft <= 31 ? 1 : 0));
-    const yes = by('ja'), maybe = by('unklar');
-    const n = yes.length;
+    if (tool) { location.href = '/geld-zurueck-check/'; return; }
+    const soon = t => t.yearEnd && daysLeft <= 31 ? 1 : 0;
+    const hits = topics.filter(t => chosen.has(t.id)).sort((x, y) => soon(y) - soon(x));
     show(el('div', { class: 'gc-results' },
       el('div', { class: 'gc-card' },
-        el('h2', {}, n === 0 ? (maybe.length ? 'Kein klarer Treffer, aber nachsehen lohnt sich' : 'Heute kein Treffer') : n === 1 ? 'Ein Treffer: Hier könnte dir Geld zustehen' : `${n} Treffer: Hier könnte dir Geld zustehen`),
-        el('p', { class: 'gc-hint' }, n || maybe.length ? 'Tippe ein Thema an. Du siehst, was zu tun ist und bis wann.' : 'Schau nach einem Umzug, einer Reise oder zum Jahresende wieder vorbei.')),
-      ...yes.map((t, i) => resultCard(t, i === 0)),
-      maybe.length > 0 && el('h3', { class: 'gc-sub' }, 'Das könntest du noch nachsehen'),
-      ...maybe.map(t => resultCard(t, false)),
+        el('h2', {}, hits.length === 1 ? 'Hier könnte dir Geld zustehen' : `Bei ${hits.length} Themen könnte dir Geld zustehen`),
+        el('p', { class: 'gc-hint' }, 'Tippe ein Thema an. Du siehst, was zu tun ist und bis wann.')),
+      ...hits.map((t, i) => resultCard(t, i === 0)),
       el('div', { class: 'gc-actions gc-end' },
-        el('button', { type: 'button', class: 'btn btn-secondary', onclick: share }, 'Check weitersagen'),
-        el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => { index = topics.length - 1; question(); } }, 'Antworten ändern'),
-        el('button', { type: 'button', class: 'linkish', onclick: () => { for (const k in answers) delete answers[k]; intro(); } }, 'Neu beginnen')),
+        el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => show(picker) }, 'Auswahl ändern'),
+        el('button', { type: 'button', class: 'btn btn-secondary', onclick: share }, 'Check weitersagen')),
       el('p', { class: 'gc-status', role: 'status', id: 'status' })
     ));
   }
@@ -243,8 +238,8 @@
   }
   async function share() {
     const url = 'https://kramurai.github.io/geld-zurueck-check/';
-    if (navigator.share) { try { await navigator.share({ title: 'Geld-zurück-Check', text: 'Zehn kurze Fragen: Liegt noch Geld für dich herum?', url }); } catch (_) { /* abgebrochen */ } return; }
-    copy(url, 'Link kopiert. Deine Antworten sind darin nicht enthalten.');
+    if (navigator.share) { try { await navigator.share({ title: 'Geld-zurück-Check', text: 'Liegt noch Geld für dich herum? Einfach ankreuzen und nachsehen.', url }); } catch (_) { /* abgebrochen */ } return; }
+    copy(url, 'Link kopiert. Deine Auswahl ist darin nicht enthalten.');
   }
   function calendar(t) {
     const day = `${Y}1231`, next = `${Y + 1}0101`;
@@ -261,7 +256,16 @@
     { id: 'name', label: 'Dein Name', auto: 'name' },
     { id: 'adresse', label: 'Deine aktuelle Anschrift', area: true, hint: 'Straße und Hausnummer, PLZ und Ort' }
   ];
-  const euro = v => { const n = Number(String(v).replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return v && Number.isFinite(n) && n > 0 ? n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : ''; };
+  const num = v => { const n = Number(String(v || '').replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return v && Number.isFinite(n) && n > 0 ? n : 0; };
+  const euro = v => { const n = typeof v === 'number' ? v : num(v); return n ? n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : ''; };
+  // Tag 1 ist der Tag nach der Meldung. Der Tag der Reparatur zählt nicht als voller Ausfalltag.
+  function outage(v) {
+    const start = parse(v.gemeldet), last = addDays(v.behoben ? parse(v.behoben) : today, -1);
+    const n = Math.round((last - start) / 864e5), fee = num(v.monat), visits = num(v.termine);
+    const low = Math.max(5, Math.round(fee * 10) / 100), high = Math.max(10, Math.round(fee * 20) / 100);
+    const a = Math.min(2, Math.max(0, n - 2)), b = Math.max(0, n - 4);
+    return { a, b, visits, low, high, last, sum: a * low + b * high + visits * high };
+  }
   const iban = v => v ? `auf folgendes Konto: ${v}` : 'auf mein Konto (IBAN: bitte ergänzen)';
   const letters = {
     kaution: {
@@ -325,29 +329,60 @@
     }
   };
 
+  letters.internet = {
+    title: 'Entschädigung für den Ausfall berechnen',
+    fields: [
+      { id: 'gemeldet', label: 'Störung gemeldet am', date: true, past: true },
+      { id: 'behoben', label: 'Anschluss ging wieder am', date: true, past: true, optional: true, hint: 'Leer lassen, wenn er noch gestört ist.' },
+      { id: 'monat', label: 'Monatspreis in Euro', optional: true, num: true, basic: true, hint: 'Bei mehr als 50 € steigt die Entschädigung.' },
+      { id: 'termine', label: 'Wie oft kam der Techniker nicht zum Termin?', optional: true, count: true, basic: true },
+      ...person,
+      { id: 'an', label: 'Name und Anschrift des Anbieters', area: true },
+      { id: 'kunde', label: 'Kunden- oder Ticketnummer', optional: true }],
+    check(v) {
+      if (v.behoben && parse(v.behoben) < parse(v.gemeldet)) return { kind: 'stop', text: 'Der Anschluss kann nicht vor deiner Meldung wieder gegangen sein. Bitte prüfe die beiden Daten.' };
+      const o = outage(v);
+      if (!o.sum) return { kind: 'stop', text: `Für diesen Zeitraum gibt es noch keine Entschädigung. Sie beginnt am dritten Tag nach der Meldung, das ist der ${de(addDays(parse(v.gemeldet), 3))}.` };
+      return { kind: 'ok', text: `Dir stehen voraussichtlich ${euro(o.sum)} zu, wenn der Anschluss die ganze Zeit komplett ausgefallen war.${v.behoben ? '' : ' Mit jedem weiteren Tag wird es mehr.'}` };
+    },
+    subject: v => 'Entschädigung wegen Ausfall meines Anschlusses' + (v.kunde ? `, Nummer ${v.kunde}` : ''),
+    text: v => {
+      const o = outage(v), days = n => n === 1 ? '1 Tag' : `${n} Tage`;
+      const parts = [o.a && `${days(o.a)} zu je ${euro(o.low)} (dritter und vierter Tag)`, o.b && `${days(o.b)} zu je ${euro(o.high)} (ab dem fünften Tag)`, o.visits && `${o.visits === 1 ? '1 versäumter Termin' : `${o.visits} versäumte Termine`} zu je ${euro(o.high)}`].filter(Boolean);
+      return [`ich habe Ihnen am ${de(parse(v.gemeldet))} eine Störung gemeldet.${o.a ? ` Mein Anschluss war ${v.behoben ? `danach bis einschließlich ${de(o.last)}` : 'seitdem'} vollständig ausgefallen.` : ''}${o.visits ? ' Einen vereinbarten Technikertermin haben Sie nicht eingehalten.'.replace('Einen vereinbarten Technikertermin', o.visits === 1 ? 'Einen vereinbarten Technikertermin' : 'Mehrere vereinbarte Technikertermine') : ''}`,
+        `Nach § 58 TKG verlange ich dafür ${euro(o.sum)}. Der Betrag setzt sich so zusammen: ${parts.join(', ')}.`,
+        `Bitte schreiben Sie mir den Betrag bis zum ${de(addDays(today, 14))} gut oder zahlen Sie ihn aus.${v.behoben || !o.a ? '' : ' Weitere Ausfalltage kommen hinzu. Bitte beheben Sie die Störung umgehend.'}`];
+    }
+  };
+
   const draft = {};
-  function letter(kind) {
+  function letter(kind, quiet) {
     const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse });
     const form = el('form', { class: 'gc-card', novalidate: true },
       el('h2', {}, L.title), el('p', { class: 'gc-hint' }, 'Deine Angaben bleiben in diesem Tab und werden nicht gespeichert.'));
-    const rows = {};
+    const rows = {}, isBasic = f => f.date || f.select || f.basic;
+    // Erst das Ergebnis, dann die Angaben für den Brief.
+    const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, 'Für den Brief'));
+    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen' }[kind] || 'Weiter';
+    const go = el('button', { type: 'submit', class: 'btn btn-primary' }, firstLabel);
     L.fields.forEach(f => {
       const id = `f-${f.id}`;
       const input = f.select ? el('select', { id }, ...f.select.map(o => el('option', { value: o[0], selected: v[f.id] === o[0] }, o[1])))
         : f.area ? el('textarea', { id, rows: 3, autocomplete: 'off' })
-          : el('input', { id, type: f.date ? 'date' : 'text', inputmode: f.num ? 'decimal' : null, max: f.past ? `${Y}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}` : null, autocomplete: f.auto || 'off' });
+          : el('input', { id, type: f.date ? 'date' : 'text', inputmode: f.num ? 'decimal' : f.count ? 'numeric' : null, max: f.past ? `${Y}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}` : null, autocomplete: f.auto || 'off' });
       if (!f.select) input.value = v[f.id] || '';
       const err = el('p', { class: 'gc-error', id: `${id}-e`, hidden: true });
       input.setAttribute('aria-describedby', f.hint ? `${id}-h ${id}-e` : `${id}-e`);
       input.addEventListener('input', () => { v[f.id] = input.value.trim(); if (f.id === 'name' || f.id === 'adresse') draft[f.id] = v[f.id]; toggle(); });
       rows[f.id] = el('div', { class: 'gc-field' }, el('label', { for: id }, f.label, f.optional && el('span', { class: 'gc-opt' }, ' (freiwillig)')), f.hint && el('p', { class: 'gc-hint', id: `${id}-h` }, f.hint), input, err);
-      form.append(rows[f.id]);
+      (isBasic(f) ? form : rest).append(rows[f.id]);
     });
     const active = f => !f.when || f.when(v);
     const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); });
     toggle();
-    form.append(el('div', { class: 'gc-actions' }, el('button', { type: 'submit', class: 'btn btn-primary' }, kind === 'nebenkosten' ? 'Frist prüfen' : 'Brief ansehen'), el('button', { type: 'button', class: 'btn btn-secondary', onclick: results }, 'Zurück zum Ergebnis')),
-      el('div', { id: 'verdict', role: 'status' }));
+    const unlock = on => { rest.hidden = !on; go.textContent = on ? 'Brief ansehen' : firstLabel; };
+    form.append(el('div', { id: 'verdict', role: 'status' }), rest, el('div', { class: 'gc-actions' }, go, !tool && el('button', { type: 'button', class: 'btn btn-secondary', onclick: results }, 'Zurück zum Ergebnis')));
+    if (v.an) unlock(true); // „Ändern“ aus dem fertigen Brief
     form.addEventListener('submit', ev => {
       ev.preventDefault();
       let first = null;
@@ -356,23 +391,25 @@
         const val = v[f.id];
         if (f.date && val && !parse(val)) return fail(f, 'Bitte ein gültiges Datum eintragen.');
         if (f.past && val && parse(val) > today) return fail(f, 'Das Datum liegt in der Zukunft.');
+        if (f.count && val && !/^\d{1,2}$/.test(val)) return fail(f, 'Bitte eine ganze Zahl eintragen.');
         if (f.num && val && !euro(val)) return fail(f, 'Bitte einen Betrag wie 850 oder 850,50 eintragen.');
         fail(f, !f.optional && !val ? 'Diese Angabe fehlt noch.' : '');
       });
       // Zuerst nur die Daten prüfen: Das Ergebnis soll ohne Name und Anschrift sichtbar sein.
-      const basics = L.fields.filter(f => f.date || f.select);
+      const basics = L.fields.filter(isBasic), ready = !rest.hidden;
       L.fields.forEach(f => fail(f, '')); first = null;
       validate(basics);
       const box = $('#verdict', form);
-      if (first) { box.replaceChildren(); first.focus(); return; }
+      if (first) { box.replaceChildren(); unlock(false); first.focus(); return; }
       const res = L.check(v);
       box.replaceChildren(el('p', { class: `gc-verdict ${res.kind}` }, res.text));
-      if (res.kind === 'stop') { box.scrollIntoView({ block: 'nearest' }); return; }
+      unlock(res.kind !== 'stop');
+      if (res.kind === 'stop' || !ready) { box.scrollIntoView({ block: 'center' }); return; }
       validate(L.fields);
-      if (first) { box.append(el('p', { class: 'gc-hint' }, 'Für den Brief fehlen noch die markierten Angaben.')); first.focus(); return; }
+      if (first) { first.focus(); return; }
       preview(kind, res);
     });
-    show(form);
+    show(form, quiet);
   }
 
   function preview(kind, res) {
@@ -388,7 +425,7 @@
         el('div', { class: 'gc-actions' }, el('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Drucken oder als PDF speichern'),
           el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren'),
           el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => letter(kind) }, 'Ändern'),
-          el('button', { type: 'button', class: 'linkish', onclick: results }, 'Zurück zum Ergebnis')),
+          !tool && el('button', { type: 'button', class: 'linkish', onclick: results }, 'Zurück zum Ergebnis')),
         el('p', { class: 'gc-status', role: 'status', id: 'status' })),
       el('article', { class: 'letter', 'aria-label': 'Brief' },
         el('p', { class: 'l-from' }, ...lines(`${v.name}\n${v.adresse}`)), el('p', { class: 'l-to' }, ...lines(v.an)),
@@ -397,13 +434,27 @@
     ));
   }
 
-  const introNode = $('.gc-intro', app).cloneNode(true);
-  $('#start').addEventListener('click', () => { index = 0; question(); });
+  const picker = $('#auswahl');
+  if (tool) letter(tool, true);
+  else {
+    const count = $('#anzahl');
+    const update = () => {
+      chosen.clear();
+      picker.querySelectorAll('input:checked').forEach(i => chosen.add(i.value));
+      count.textContent = chosen.size ? `${chosen.size} ausgewählt` : '';
+    };
+    picker.addEventListener('change', update);
+    picker.addEventListener('submit', e => {
+      e.preventDefault(); update();
+      if (chosen.size) results(); else count.textContent = 'Kreuze mindestens ein Thema an.';
+    });
+    update(); // Der Browser stellt nach „Zurück“ manchmal Häkchen wieder her.
+  }
   const banner = $('#jahresende');
   if (banner && daysLeft <= 31) {
     banner.hidden = false;
     banner.append(el('strong', {}, daysLeft === 0 ? 'Heute ist der letzte Tag: ' : daysLeft === 1 ? 'Nur noch 1 Tag: ' : `Nur noch ${daysLeft} Tage: `),
       `Am 31.12.${Y} enden Fristen für Gutscheine und Flüge aus ${Y - 3} und für die freiwillige Steuererklärung ${Y - 4}.`);
   }
-  window.addEventListener('beforeunload', e => { if (index >= 0 && Object.keys(answers).length > 2 && Object.values(draft).some(d => d && d.an)) e.preventDefault(); });
+  window.addEventListener('beforeunload', e => { if (Object.values(draft).some(d => d && d.an)) e.preventDefault(); });
 })();

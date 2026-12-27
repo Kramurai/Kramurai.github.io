@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Geld-zurück-Check: Was steht dir noch zu? | Kramurai</title>
-  <meta name="description" content="Zehn kurze Fragen zeigen dir, wo noch Geld für dich liegt: Kaution, Gutscheine, Nebenkosten, Zuzahlungen, Bahn und mehr. Kostenlos, ohne Anmeldung, mit fertigen Briefen.">
+  <meta name="description" content="Ankreuzen und sehen, wo noch Geld für dich liegt: Kaution, Gutscheine, Nebenkosten, Internetausfall, Zuzahlungen, Bahn und mehr. Kostenlos, ohne Anmeldung, mit fertigen Briefen.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://kramurai.github.io/geld-zurueck-check/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kramurai">
   <meta property="og:locale" content="de_DE">
   <meta property="og:title" content="Geld-zurück-Check: Was steht dir noch zu? | Kramurai">
-  <meta property="og:description" content="Zehn kurze Fragen zeigen dir, wo noch Geld für dich liegt: Kaution, Gutscheine, Nebenkosten, Zuzahlungen, Bahn und mehr. Kostenlos, ohne Anmeldung, mit fertigen Briefen.">
+  <meta property="og:description" content="Ankreuzen und sehen, wo noch Geld für dich liegt: Kaution, Gutscheine, Nebenkosten, Internetausfall, Zuzahlungen, Bahn und mehr. Kostenlos, ohne Anmeldung, mit fertigen Briefen.">
   <meta property="og:url" content="https://kramurai.github.io/geld-zurueck-check/">
   <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta property="og:image:width" content="1200">
@@ -19,19 +19,19 @@
   <meta property="og:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Geld-zurück-Check: Was steht dir noch zu? | Kramurai">
-  <meta name="twitter:description" content="Zehn kurze Fragen zeigen dir, wo noch Geld für dich liegt: Kaution, Gutscheine, Nebenkosten, Zuzahlungen, Bahn und mehr. Kostenlos, ohne Anmeldung, mit fertigen Briefen.">
+  <meta name="twitter:description" content="Ankreuzen und sehen, wo noch Geld für dich liegt: Kaution, Gutscheine, Nebenkosten, Internetausfall, Zuzahlungen, Bahn und mehr. Kostenlos, ohne Anmeldung, mit fertigen Briefen.">
   <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta name="twitter:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/register-theme.css?v=20261010-claim-v1">
-  <link rel="stylesheet" href="check.css?v=20261227-1">
+  <link rel="stylesheet" href="check.css?v=20261227-2">
   <link rel="icon" href="/assets/brand/favicon.svg?v=20261010-brand-v4" type="image/svg+xml" sizes="any">
   <link rel="icon" href="/favicon.ico?v=20261010-brand-v4" sizes="16x16 32x32 48x48 64x64">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261010-brand-v4" sizes="180x180">
   <meta name="application-name" content="Kramurai">
-  <link rel="stylesheet" href="/assets/statistics.css?v=20261018-1">
-  <script defer src="/assets/statistics.js?v=20261120-battery-pin-v1"></script>
-  <script defer src="app.js?v=20261227-1"></script>
+  <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
+  <script defer src="/assets/statistics.js?v=20261227-slot"></script>
+  <script defer src="app.js?v=20261227-2"></script>
 </head>
 <body class="gc-page">
 <header class="site-header">
@@ -51,27 +51,51 @@
   <p id="jahresende" class="gc-banner no-print" hidden></p>
   <h1 class="no-print">Was steht dir noch zu?</h1>
   <section id="check" aria-label="Geld-zurück-Check">
-    <div class="gc-card gc-intro">
-      <h2>Zehn kurze Fragen</h2>
-      <p class="gc-lead">Danach weißt du, wo vielleicht noch Geld für dich liegt, bis wann du dich melden musst und was du schreiben kannst.</p>
-      <button type="button" class="btn btn-primary btn-big" id="start">Check starten</button>
-      <p class="gc-hint">Dauert etwa zwei Minuten. Deine Antworten bleiben auf deinem Gerät und werden nicht gespeichert.</p>
-    </div>
+    <form class="gc-card" id="auswahl">
+      <h2>Was trifft auf dich zu?</h2>
+      <p class="gc-hint">Kreuze alles an, was passt. Deine Auswahl bleibt auf deinem Gerät und wird nicht gespeichert.</p>
+      <fieldset><legend>Wohnen</legend>
+        <label class="gc-pick"><input type="checkbox" value="nebenkosten"><span>Ich soll Nebenkosten nachzahlen oder habe es getan</span></label>
+        <label class="gc-pick"><input type="checkbox" value="kaution"><span>Ich bin ausgezogen und warte noch auf die Kaution</span></label>
+        <label class="gc-pick"><input type="checkbox" value="heizung"><span>Ich wohne zur Miete und die Heizung wird in der Wohnung abgelesen</span></label>
+      </fieldset>
+      <fieldset><legend>Verträge und Einkäufe</legend>
+        <label class="gc-pick"><input type="checkbox" value="gutschein"><span>Bei mir liegt noch ein Gutschein</span></label>
+        <label class="gc-pick"><input type="checkbox" value="strom"><span>Ich habe den Strom- oder Gasanbieter gewechselt oder bin umgezogen</span></label>
+        <label class="gc-pick"><input type="checkbox" value="internet"><span>Mein Internet oder Telefon fiel länger als zwei Tage komplett aus</span></label>
+        <label class="gc-pick"><input type="checkbox" value="batterie"><span>Ich habe eine Autobatterie online gekauft</span></label>
+      </fieldset>
+      <fieldset><legend>Reisen</legend>
+        <label class="gc-pick"><input type="checkbox" value="bahn"><span>Mein Zug kam in den letzten drei Monaten mindestens eine Stunde zu spät an</span></label>
+        <label class="gc-pick"><input type="checkbox" value="flug"><span>Mein Flug fiel aus oder kam mindestens drei Stunden zu spät an</span></label>
+      </fieldset>
+      <fieldset><legend>Arbeit, Gesundheit und Familie</legend>
+        <label class="gc-pick"><input type="checkbox" value="steuer"><span>Ich habe in den letzten vier Jahren einmal keine Steuererklärung gemacht</span></label>
+        <label class="gc-pick"><input type="checkbox" value="zuzahlung"><span>Ich zahle oft in Apotheke, Praxis oder Klinik zu</span></label>
+        <label class="gc-pick"><input type="checkbox" value="rundfunk"><span>Ich bekomme oder bekam Grundsicherung, Sozialhilfe oder BAföG</span></label>
+        <label class="gc-pick"><input type="checkbox" value="familie"><span>Das Geld ist knapp und ich beziehe weder Kinderzuschlag noch Wohngeld</span></label>
+      </fieldset>
+      <div class="gc-go"><button type="submit" class="btn btn-primary btn-big">Ergebnis zeigen</button><p id="anzahl" class="gc-count" role="status"></p></div>
+    </form>
   </section>
+  <div data-statistics-slot></div>
   <noscript><p class="gc-card">Für den Check muss JavaScript eingeschaltet sein. Die Übersicht unten kannst du trotzdem lesen.</p></noscript>
 
   <section class="gc-list no-print" aria-labelledby="themen">
-    <h2 id="themen">Diese Themen prüft der Check</h2>
+    <h2 id="themen">Die Fristen im Überblick</h2>
     <dl>
       <div><dt>Gutscheine</dt><dd>Ohne wirksame kürzere Frist drei Jahre gültig, gerechnet ab dem Ende des Kaufjahres.</dd></div>
       <div><dt>Steuererklärung</dt><dd>Wer nicht abgeben muss, kann sie vier Jahre lang nachholen.</dd></div>
-      <div><dt>Nebenkostenabrechnung</dt><dd>Kommt sie später als zwölf Monate nach dem Abrechnungszeitraum, entfällt die Nachzahlung in der Regel.</dd></div>
-      <div><dt>Mietkaution</dt><dd>Meist innerhalb von sechs Monaten abzurechnen, mit Zinsen.</dd></div>
+      <div><dt><a href="/nebenkosten-frist/">Nebenkostenabrechnung</a></dt><dd>Kommt sie später als zwölf Monate nach dem Abrechnungszeitraum, entfällt die Nachzahlung in der Regel.</dd></div>
+      <div><dt><a href="/kaution-zurueckfordern/">Mietkaution</a></dt><dd>Meist innerhalb von sechs Monaten abzurechnen, mit Zinsen.</dd></div>
       <div><dt>Zuzahlungen</dt><dd>Über 2 % des Familien-Bruttoeinkommens zahlt die Krankenkasse zurück, bei chronischer Krankheit über 1 %.</dd></div>
       <div><dt>Strom und Gas</dt><dd>Schlussrechnung nach sechs Wochen, Guthaben daraus nach zwei Wochen.</dd></div>
       <div><dt>Bahn</dt><dd>25 % ab 60 Minuten Verspätung, 50 % ab 120 Minuten.</dd></div>
       <div><dt>Flug</dt><dd>250 bis 600 € bei Ausfall oder mindestens drei Stunden Verspätung, mit Ausnahmen.</dd></div>
       <div><dt>Heizung</dt><dd>3 % Kürzung, wenn Zähler ab 2027 ohne anerkannten Grund nicht fernablesbar sind.</dd></div>
+      <div><dt><a href="/internet-ausfall-entschaedigung/">Internetausfall</a></dt><dd>Ab dem dritten Tag nach der Meldung mindestens 5 € pro Tag, ab dem fünften mindestens 10 €.</dd></div>
+      <div><dt>Rundfunkbeitrag</dt><dd>Befreiung mit Sozialleistungen oder BAföG, bis zu drei Jahre rückwirkend.</dd></div>
+      <div><dt>Kinderzuschlag und Wohngeld</dt><dd>Nur auf Antrag. Wohngeld gibt es ab dem Monat des Antrags.</dd></div>
       <div><dt>Batteriepfand</dt><dd>7,50 € zurück mit einem Nachweis, der höchstens zwei Wochen alt ist.</dd></div>
     </dl>
     <p class="gc-hint">Allgemeine Informationen, keine Rechts- oder Steuerberatung. Geprüft am 27.12.2026. Ob du im Einzelfall Geld bekommst, hängt von den Umständen ab.</p>

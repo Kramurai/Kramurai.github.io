@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foto-Protokoll: Fotos mit Notizen als PDF | Kramurai</title>
+  <meta name="description" content="Fotos mit kurzen Notizen zu einem PDF machen, zum Beispiel für Retoure, Reparatur, Mietwagen oder Wohnungsübergabe. Kostenlos, ohne Anmeldung und ohne Hochladen.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://kramurai.github.io/foto-protokoll/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kramurai">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Foto-Protokoll: Fotos mit Notizen als PDF | Kramurai">
+  <meta property="og:description" content="Fotos mit kurzen Notizen zu einem PDF machen, zum Beispiel für Retoure, Reparatur, Mietwagen oder Wohnungsübergabe. Kostenlos, ohne Anmeldung und ohne Hochladen.">
+  <meta property="og:url" content="https://kramurai.github.io/foto-protokoll/">
+  <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Foto-Protokoll: Fotos mit Notizen als PDF | Kramurai">
+  <meta name="twitter:description" content="Fotos mit kurzen Notizen zu einem PDF machen, zum Beispiel für Retoure, Reparatur, Mietwagen oder Wohnungsübergabe. Kostenlos, ohne Anmeldung und ohne Hochladen.">
+  <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
+  <meta name="twitter:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/register-theme.css?v=20261010-claim-v1">
+  <link rel="stylesheet" href="/geld-zurueck-check/check.css?v=20261227-2">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=20261010-brand-v4" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon.ico?v=20261010-brand-v4" sizes="16x16 32x32 48x48 64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261010-brand-v4" sizes="180x180">
+  <meta name="application-name" content="Kramurai">
+  <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
+  <script defer src="/assets/statistics.js?v=20261227-slot"></script>
+  <script defer src="app.js?v=20261227-1"></script>
+  <link rel="stylesheet" href="foto.css?v=20261227-1">
+</head>
+<body class="gc-page">
+<header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand kramurai-brand" href="/" aria-label="Kramurai Startseite">
+        <span class="brand-logo-frame"><img class="brand-logo" src="/assets/brand/kramurai-raven-light-background.svg?v=20261010-brand-v4" alt=""></span>
+        <span class="brand-wordmark-wrap">
+          <img class="brand-wordmark-img" src="/assets/brand/kramurai-wordmark-header.svg?v=20261010-brand-v4" alt="Kramurai">
+          <span class="brand-tagline-readable">Einfach. Nützlich. Kostenlos.</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Hauptnavigation"><a href="/">Startseite</a></nav>
+    </div>
+  </header>
+
+<main class="wrap gc-wrap">
+  <h1 class="no-print">Foto-Protokoll</h1>
+  <form class="gc-card no-print" id="protokoll">
+    <h2>Fotos mit Notizen als PDF</h2>
+    <p class="gc-hint">Für Retoure, Reparatur, Mietwagen, Verkauf oder Wohnungsübergabe. Nichts wird hochgeladen oder gespeichert. Lass den Tab offen, bis das PDF fertig ist.</p>
+    <div class="gc-field"><label for="titel">Worum geht es?</label><input id="titel" maxlength="120" autocomplete="off" placeholder="z. B. Router-Rückgabe"></div>
+    <div class="gc-field"><label for="notiz">Notizen <span class="gc-opt">(freiwillig)</span></label><p class="gc-hint" id="notiz-h">Zum Beispiel Seriennummer, Zubehör, Mängel oder Sendungsnummer</p><textarea id="notiz" rows="4" aria-describedby="notiz-h"></textarea></div>
+    <div class="gc-actions"><label class="btn btn-secondary fp-add" for="fotos">Fotos hinzufügen</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple></div>
+    <p class="gc-status" role="status" id="meldung"></p>
+    <ol class="fp-list" id="liste"></ol>
+    <button type="submit" class="btn btn-primary btn-big">Als PDF speichern</button>
+    <p class="gc-hint">Wähle im Druckfenster „Als PDF speichern“. Auf dem iPhone tippst du dort auf Teilen und sicherst die Datei.</p>
+  </form>
+  <article class="letter fp-doc" id="dokument" hidden></article>
+  <div data-statistics-slot></div>
+  <noscript><p class="gc-card">Für das Foto-Protokoll muss JavaScript eingeschaltet sein.</p></noscript>
+</main>
+<footer>
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+
+        <div><img class="footer-wordmark" src="/assets/brand/kramurai-wordmark-footer.svg?v=20261010-brand-v4" width="664" height="151" alt="Kramurai"><span>Einfach. Nützlich. Kostenlos.</span></div>
+      </div>
+      <div class="footer-links">
+        <a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a>
+        <a href="mailto:kramurai.de@gmail.com">Kontakt</a>
+        <a href="https://github.com/Kramurai">GitHub</a>
+        <a href="https://www.youtube.com/@Kramurai">YouTube</a>
+        <a href="https://de.pinterest.com/kramurai_de/">Pinterest</a>
+        <a href="https://www.instagram.com/kramurai_de/">Instagram</a>
+        <a href="/entsorgungsnachweis-starterbatterie/">Starterbatterie-Nachweis</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

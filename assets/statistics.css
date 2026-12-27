@@ -1,4 +1,5 @@
 .statistics-panel{position:fixed;z-index:900;right:16px;bottom:16px;left:16px;max-width:760px;margin-left:auto;padding:18px 20px;border:2px solid #245e55;border-radius:12px;background:#f4f1e8;color:#173f39;box-shadow:0 6px 28px #173f3933;font:16px/1.45 system-ui,sans-serif;max-height:calc(100dvh - 32px);overflow:auto}
+[data-statistics-slot] .statistics-panel{position:static;max-width:none;max-height:none;margin:20px 0 0;box-shadow:none}
 .statistics-panel[hidden]{display:none!important}
 .statistics-panel h2{margin:0 0 8px;font-size:21px;line-height:1.25;color:#173f39}
 .statistics-panel p{margin:8px 0;color:#173f39;font-size:16px}

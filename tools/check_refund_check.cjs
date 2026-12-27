@@ -7,74 +7,105 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
 (async()=>{
   await new Promise(r=>srv.listen(0,r));const base=`http://localhost:${srv.address().port}`;
   const b=await chromium.launch(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{});const results=[];
-  async function open(day,width=390){
-    const c=await b.newContext({viewport:{width,height:844},timezoneId:'Europe/Berlin',locale:'de-DE',acceptDownloads:true});
+  async function open(day,width=390,fresh=false,height=844){
+    const c=await b.newContext({viewport:{width,height},timezoneId:'Europe/Berlin',locale:'de-DE',acceptDownloads:true});
     const p=await c.newPage();p.errs=[];p.ext=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('request',r=>{if(!r.url().startsWith(base)&&!/^(data|blob):/.test(r.url()))p.ext.push(r.url())});
     await p.clock.setFixedTime(new Date(day+'T12:00:00+01:00'));
-    await p.addInitScript(()=>localStorage.setItem('kramurai-statistics-v1',JSON.stringify({version:1,choice:'deny',updatedAt:Date.now()})));
+    if(!fresh)await p.addInitScript(()=>localStorage.setItem('kramurai-statistics-v1',JSON.stringify({version:1,choice:'deny',updatedAt:Date.now()})));
     await p.goto(base+'/geld-zurueck-check/');return p;
   }
-  const ask=async(p,a)=>{await p.click('#start');for(const x of a)await p.getByRole('button',{name:x,exact:true}).click()};
-  const all=x=>Array(10).fill(x);
+  const ALL=['nebenkosten','kaution','heizung','gutschein','strom','internet','batterie','bahn','flug','steuer','zuzahlung','rundfunk','familie'];
+  const ask=async(p,a=ALL)=>{for(const x of a)await p.check(`#auswahl input[value="${x}"]`);await p.getByRole('button',{name:'Ergebnis zeigen'}).click()};
   const letter=async(p,title,btn)=>{const d=p.locator('.gc-result',{hasText:title}).first();if(await d.getAttribute('open')===null)await d.locator('summary').click();await d.getByRole('button',{name:btn}).click()};
   const fill=async(p,o)=>{for(const [k,v] of Object.entries(o))await p.fill('#f-'+k,v)};
+  const send=p=>p.locator('form.gc-card button[type=submit]').click();
   const noOverflow=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
   const who={name:'Erika Beispiel',adresse:'Testweg 1\n12345 Musterstadt',an:'Vermietung Test\nProbeweg 2\n12345 Musterstadt'};
 
   // Fristen hängen am Kalenderjahr
   for(const [day,g,s,banner] of [['2026-12-27','2023','2022',/Nur noch 4 Tage/],['2026-12-31','2023','2022',/Heute ist der letzte Tag/],['2027-01-01','2024','2023',null],['2027-12-01','2024','2023',/Nur noch 30 Tage/]]){
     const p=await open(day);const vis=await p.locator('#jahresende').isVisible();assert.equal(vis,!!banner,day);if(banner)assert.match(await p.locator('#jahresende').innerText(),banner);
-    await ask(p,all('Ja'));assert.equal(await p.locator('.gc-result').count(),10);
+    await ask(p);assert.equal(await p.locator('.gc-result').count(),13);
     const t=await p.locator('.gc-results').innerText();assert(t.includes(`Gutscheine aus ${g}: 31.12.${day.slice(0,4)}`),t);assert(t.includes(`Freiwillige Erklärung für ${s}: 31.12.${day.slice(0,4)}`));
     assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);await p.context().close();
   }
   results.push('fristen-vier-stichtage');
 
-  // Antworten: Nein, unklar, Zurück, Neu beginnen
-  { const p=await open('2026-12-27');await ask(p,all('Nein'));assert.match(await p.locator('h2').first().innerText(),/kein Treffer/);
-    await p.getByRole('button',{name:'Neu beginnen'}).click();await ask(p,all('Weiß ich nicht'));assert.match(await p.locator('.gc-results h2').innerText(),/nachsehen/);assert.equal(await p.locator('.gc-result').count(),10);
-    await p.getByRole('button',{name:'Antworten ändern'}).click();assert.match(await p.locator('.gc-progress').innerText(),/10 von 10/);await p.getByRole('button',{name:'← Zurück'}).click();assert.match(await p.locator('.gc-progress').innerText(),/9 von 10/);
-    assert(await p.evaluate(()=>document.activeElement.tagName==='H2'));await p.context().close();results.push('antworten-und-navigation'); }
+  // Auswahl: leer, einzeln, ändern
+  { const p=await open('2026-12-27');assert.equal(await p.locator('#auswahl input').count(),13);assert(await p.locator('.gc-list').isVisible());
+    await p.getByRole('button',{name:'Ergebnis zeigen'}).click();assert.match(await p.locator('#anzahl').innerText(),/mindestens ein/);assert.equal(await p.locator('.gc-result').count(),0);
+    await ask(p,['bahn','steuer']);assert.equal(await p.locator('.gc-result').count(),2);assert.match(await p.locator('.gc-title').first().innerText(),/Steuer/);assert.equal(await p.locator('.gc-list').isVisible(),false);assert(await p.evaluate(()=>document.activeElement.tagName==='H2'));
+    await p.getByRole('button',{name:'Auswahl ändern'}).click();assert(await p.isChecked('input[value=bahn]'));await p.uncheck('input[value=bahn]');await p.getByRole('button',{name:'Ergebnis zeigen'}).click();assert.equal(await p.locator('.gc-result').count(),1);await p.context().close();results.push('auswahl-und-navigation'); }
+
+  // Internetausfall: Tage und Beträge
+  { const p=await open('2026-12-27');await p.goto(base+'/internet-ausfall-entschaedigung/');const v=async(g,w,m='',t='')=>{await fill(p,{gemeldet:g,behoben:w,monat:m,termine:t});await send(p);return p.locator('.gc-verdict').innerText()};
+    assert.match(await v('2026-12-10','2026-12-13'),/noch keine Entschädigung.*13\.12\.2026/s);   // Tage 1 und 2
+    assert.match(await v('2026-12-10','2026-12-14'),/ 5,00 €/);                                  // Tag 3
+    assert.match(await v('2026-12-10','2026-12-15'),/10,00 €/);                                  // Tage 3 und 4
+    assert.match(await v('2026-12-10','2026-12-17'),/30,00 €/);                                  // 2x5 + 2x10
+    assert.match(await v('2026-12-10','2026-12-17','60'),/36,00 €/);                             // 2x6 + 2x12
+    assert.match(await v('2026-12-10','2026-12-11','60','2'),/24,00 €/);                         // nur Termine
+    assert.match(await v('2026-12-20',''),/30,00 €.*mit jedem|30,00 €.*Mit jedem/s);             // bis gestern: Tag 6
+    assert.match(await v('2026-12-20','2026-12-19'),/nicht vor deiner Meldung/);
+    await v('2026-12-10','2026-12-17','60','1');await fill(p,who);await send(p);const t=await p.locator('.letter').innerText();for(const x of ['48,00 €','2 Tage zu je 6,00 €','2 Tage zu je 12,00 €','1 versäumter Termin','bis einschließlich 16.12.2026'])assert(t.includes(x),x+'\n'+t);
+    await p.pdf({path:path.join(out,'internet.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);await p.context().close();results.push('internet-tage-und-betraege'); }
+
+  // Einzelseiten öffnen den Helfer direkt
+  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
+  results.push('drei-einzelseiten');
+
+  // Foto-Protokoll
+  { const p=await open('2026-12-27');await p.addInitScript(()=>{window.prints=0;window.print=()=>{window.prints++}});await p.goto(base+'/foto-protokoll/');
+    await p.getByRole('button',{name:'Als PDF speichern'}).click();assert.match(await p.locator('#meldung').innerText(),/zuerst ein Foto/);assert.equal(await p.evaluate(()=>prints),0);
+    const pic=n=>({name:n,mimeType:'image/jpeg',buffer:fs.readFileSync(path.join(root,'assets/social/geld-zurueck-check-20261227.jpg'))});await p.setInputFiles('#fotos',[pic('a.jpg'),pic('b.jpg'),{name:'kaputt.jpg',mimeType:'image/jpeg',buffer:Buffer.from('nein')},pic('c.jpg')]);await p.waitForFunction(()=>/3 Fotos bereit/.test(document.getElementById('meldung').textContent));assert.match(await p.locator('#meldung').innerText(),/Eine Datei konnte nicht/);
+    await p.fill('#titel','Rückgabe <b>Router</b>');await p.fill('#notiz','Zeile 1\nZeile 2');await p.locator('#liste input').nth(0).fill('Vorderseite');await p.getByRole('button',{name:'Foto 3 entfernen'}).click();assert.equal(await p.locator('#liste li').count(),2);
+    await p.getByRole('button',{name:'Als PDF speichern'}).click();assert.equal(await p.evaluate(()=>prints),1);assert.equal(await p.locator('#dokument b').count(),0);assert.equal(await p.locator('#dokument img').count(),2);
+    await p.pdf({path:path.join(out,'foto.pdf'),preferCSSPageSize:true});assert(await noOverflow(p));assert.equal(await p.evaluate(()=>indexedDB.databases().then(d=>d.length)),0);assert.deepEqual(p.ext,[]);assert.deepEqual(p.errs,[]);await p.context().close();results.push('foto-protokoll'); }
 
   // Nebenkosten: Grenze exakt
-  { const p=await open('2026-12-27');await ask(p,all('Ja'));await letter(p,'Verspätete Nebenkostenabrechnung','Frist prüfen');
-    const v=async(e,z)=>{await fill(p,{ende:e,zugang:z});await p.getByRole('button',{name:'Frist prüfen'}).click();return p.locator('.gc-verdict').innerText()};
+  { const p=await open('2026-12-27');await ask(p);await letter(p,'Verspätete Nebenkostenabrechnung','Frist prüfen');
+    const v=async(e,z)=>{await fill(p,{ende:e,zugang:z});await send(p);return p.locator('.gc-verdict').innerText()};
     assert.match(await v('2024-12-31','2025-12-31'),/rechtzeitig.*31\.12\.2025.*31\.12\.2026/s);
     assert.match(await v('2024-12-31','2026-01-01'),/zu spät.*31\.12\.2025/s);
     assert.match(await v('2025-02-28','2026-02-28'),/rechtzeitig/);assert.match(await v('2025-02-28','2026-03-01'),/zu spät.*28\.02\.2026/s);
     assert.match(await v('2024-12-31','2024-12-01'),/nicht vor dem Ende/);
-    await v('2024-12-31','2026-01-15');assert.equal(await p.locator('.letter').count(),0);assert(await p.locator('#f-name-e').isVisible());
-    await fill(p,{...who,betrag:'abc'});await p.getByRole('button',{name:'Frist prüfen'}).click();assert(await p.locator('#f-betrag-e').isVisible());
-    await fill(p,{betrag:'1.234,5'});await p.getByRole('button',{name:'Frist prüfen'}).click();
+    await v('2024-12-31','2026-01-15');assert.equal(await p.locator('.letter').count(),0);assert(await p.locator('#f-name').isVisible());await send(p);assert(await p.locator('#f-name-e').isVisible());
+    await fill(p,{...who,betrag:'abc'});await send(p);assert(await p.locator('#f-betrag-e').isVisible());
+    await fill(p,{betrag:'1.234,5'});await send(p);
     const t=await p.locator('.letter').innerText();for(const x of ['1.234,50 €','15.01.2026','31.12.2025','10.01.2027','Erika Beispiel'])assert(t.includes(x),x+'\n'+t);
     await p.pdf({path:path.join(out,'nebenkosten.pdf'),preferCSSPageSize:true});await p.context().close();results.push('nebenkosten-grenzfaelle'); }
 
   // Kaution, mit gefährlichen Zeichen
-  { const p=await open('2026-12-27');await ask(p,all('Ja'));await letter(p,'Mietkaution','Brief erstellen');
-    await fill(p,{...who,name:'<img src=x onerror=alert(1)>',wohnung:'Altweg 3\n12345 Musterstadt',auszug:'2026-12-20',betrag:'850'});await p.getByRole('button',{name:'Brief ansehen'}).click();
+  { const p=await open('2026-12-27');await ask(p);await letter(p,'Mietkaution','Brief erstellen');
+    assert.equal(await p.locator('#f-name').isVisible(),false);await fill(p,{auszug:'2026-12-20'});await send(p);await fill(p,{...who,name:'<img src=x onerror=alert(1)>',wohnung:'Altweg 3\n12345 Musterstadt',betrag:'850'});await send(p);
     assert.match(await p.locator('.gc-verdict').innerText(),/noch keine sechs Wochen.*31\.01\.2027/s);assert.equal(await p.locator('.letter img').count(),0);
     const t=await p.locator('.letter').innerText();assert(t.includes('850,00 €')&&t.includes('Altweg 3, 12345 Musterstadt')&&t.includes('bitte ergänzen'));
-    await p.getByRole('button',{name:'Ändern'}).click();assert.equal(await p.inputValue('#f-betrag'),'850');await fill(p,{name:who.name,auszug:'2026-06-30'});await p.getByRole('button',{name:'Brief ansehen'}).click();
+    await p.getByRole('button',{name:'Ändern'}).click();assert.equal(await p.inputValue('#f-betrag'),'850');await fill(p,{name:who.name,auszug:'2026-06-30'});await send(p);
     await p.pdf({path:path.join(out,'kaution.pdf'),preferCSSPageSize:true});
     assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).concat(Object.keys(sessionStorage))),['kramurai-statistics-v1']);assert.equal(await p.evaluate(()=>indexedDB.databases().then(d=>d.length)),0);assert.deepEqual(p.ext,[]);assert.deepEqual(p.errs,[]);
     await p.context().close();results.push('kaution-escaping-keine-speicherung'); }
 
   // Strom
-  { const p=await open('2026-12-27');await ask(p,all('Ja'));await letter(p,'Strom- oder Gasguthaben','Brief erstellen');
-    assert.equal(await p.locator('#f-rechnung').isVisible(),false);await fill(p,{ende:'2026-11-15'});await p.getByRole('button',{name:'Brief ansehen'}).click();assert.match(await p.locator('.gc-verdict').innerText(),/noch bis zum 27\.12\.2026/);
-    await fill(p,{ende:'2026-11-14'});await p.getByRole('button',{name:'Brief ansehen'}).click();assert.match(await p.locator('.gc-verdict').innerText(),/26\.12\.2026 abgelaufen/);
-    await p.selectOption('#f-was','guthaben');assert(await p.locator('#f-rechnung').isVisible());await fill(p,{rechnung:'2026-12-01',...who});await p.getByRole('button',{name:'Brief ansehen'}).click();
+  { const p=await open('2026-12-27');await ask(p);await letter(p,'Strom- oder Gasguthaben','Brief erstellen');
+    assert.equal(await p.locator('#f-rechnung').isVisible(),false);await fill(p,{ende:'2026-11-15'});await send(p);assert.match(await p.locator('.gc-verdict').innerText(),/noch bis zum 27\.12\.2026/);
+    await fill(p,{ende:'2026-11-14'});await send(p);assert.match(await p.locator('.gc-verdict').innerText(),/26\.12\.2026 abgelaufen/);
+    await p.selectOption('#f-was','guthaben');assert(await p.locator('#f-rechnung').isVisible());await fill(p,{rechnung:'2026-12-01'});await send(p);await fill(p,who);await send(p);
     assert((await p.locator('.letter').innerText()).includes('01.12.2026 weist ein Guthaben'));await p.context().close();results.push('strom-fristen'); }
 
   // Kalender und Links
-  { const p=await open('2026-12-27');await ask(p,all('Ja'));const [d]=await Promise.all([p.waitForEvent('download'),p.locator('.gc-result').first().getByRole('button',{name:'Frist in Kalender'}).click()]);
+  { const p=await open('2026-12-27');await ask(p);const [d]=await Promise.all([p.waitForEvent('download'),p.locator('.gc-result').first().getByRole('button',{name:'Frist in Kalender'}).click()]);
     const ics=fs.readFileSync(await d.path(),'utf8');assert(ics.includes('DTSTART;VALUE=DATE:20261231')&&ics.includes('END:VCALENDAR\r\n'));
     const hrefs=await p.locator('.gc-result a').evaluateAll(a=>a.map(x=>x.href));assert(hrefs.every(h=>!h.includes('?')));fs.writeFileSync(path.join(out,'links.txt'),[...new Set(hrefs)].join('\n'));await p.context().close();results.push('kalender-und-links'); }
 
-  for(const w of [320,390,768,1280]){const p=await open('2026-12-27',w);assert(await noOverflow(p),'Start '+w);await ask(p,all('Ja'));await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));assert(await noOverflow(p),'Ergebnis '+w);await p.screenshot({path:path.join(out,`ergebnis-${w}.png`),fullPage:true});
+  for(const w of [320,390,768,1280]){const p=await open('2026-12-27',w);assert(await noOverflow(p),'Start '+w);await ask(p);await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));assert(await noOverflow(p),'Ergebnis '+w);await p.screenshot({path:path.join(out,`ergebnis-${w}.png`),fullPage:true});
     await letter(p,'Mietkaution','Brief erstellen');assert(await noOverflow(p),'Formular '+w);await p.screenshot({path:path.join(out,`formular-${w}.png`),fullPage:true});
     await p.goto(base+'/');assert(await noOverflow(p),'Startseite '+w);await p.screenshot({path:path.join(out,`start-${w}.png`),fullPage:true});
     for(const h of await p.locator('main a[href^="/"]').evaluateAll(a=>a.map(x=>x.href)))assert.equal((await p.request.get(h)).status(),200,h);assert.deepEqual(p.errs,[]);await p.context().close()}
   results.push('vier-breiten-und-startseite');
+  // Neue Besucher ohne Statistik-Auswahl: Kein sichtbarer Knopf darf verdeckt sein.
+  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
+    const p=await open('2026-12-27',w,true,h);await p.goto(base+'/'+u);await p.waitForTimeout(150);assert(await p.locator('.statistics-panel').isVisible(),u);assert.equal(await p.locator('.statistics-panel').evaluate(e=>getComputedStyle(e).position),'static',u);
+    const covered=await p.evaluate(()=>[...document.querySelectorAll('main a.btn,main a.button,main button')].filter(x=>{const q=x.getBoundingClientRect();if(!q.height||q.top<0||q.bottom>innerHeight||x.closest('.statistics-panel')||x.disabled||!x.checkVisibility({visibilityProperty:true}))return false;const e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return !(e&&(x.contains(e)||e.closest('.gc-go,.wizard-nav')))}).map(x=>x.textContent));assert.deepEqual(covered,[],u+w);assert(await noOverflow(p),u+w);await p.getByRole('button',{name:'Ohne Statistik'}).click();assert.equal(await p.locator('.statistics-panel').isVisible(),false);await p.context().close()}
+  results.push('neue-besucher-statistik-abfrage');
   await b.close();srv.close();console.log(JSON.stringify({out,results},null,1));
 })().catch(e=>{console.error(e);process.exit(1)});
