@@ -25,8 +25,9 @@
       steps: [
         'Kaufdatum suchen. Ohne wirksame kürzere Frist gilt ein Gutschein drei Jahre, gerechnet ab dem Ende des Kaufjahres.',
         `Gutscheine aus ${Y - 3} deshalb spätestens am 31.12.${Y} einlösen.`,
-        'Ist eine aufgedruckte kürzere Frist vorbei, frage trotzdem nach. Oft ist sie unwirksam, oder du bekommst zumindest einen Teil des Geldwerts.'
+        'Klappt das nicht mehr rechtzeitig oder ist eine kürzere aufgedruckte Frist vorbei? Dann schreib dem Händler. Unten bekommst du die fertige Nachricht.'
       ],
+      letter: 'gutschein',
       source: ['Verbraucherzentrale', 'https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/gutscheine-als-geschenk-so-lange-sind-sie-gueltig-13861'],
       ics: `Gutscheine aus ${Y - 3} einlösen`
     },
@@ -36,9 +37,13 @@
       deadline: `Freiwillige Erklärung für ${Y - 4}: 31.12.${Y}`,
       steps: [
         'Wer nicht zur Abgabe verpflichtet ist, hat vier Jahre Zeit. Für Pflichtfälle gelten kürzere Fristen.',
-        `Die Erklärung für ${Y - 4} muss bis zum 31.12.${Y} beim Finanzamt sein. Kostenlos geht das online über ELSTER.`,
-        'Lohnsteuerbescheinigung, Fahrten zur Arbeit und Ausgaben für den Beruf bereitlegen.'
+        `Die Erklärung für ${Y - 4} muss bis zum 31.12.${Y} beim Finanzamt angekommen sein. Für ${Y - 3} bis ${Y - 1} hast du noch mindestens ein Jahr länger Zeit.`,
+        'Bereitlegen: Steuer-ID, IBAN, Lohnsteuerbescheinigung, Arbeitsweg und Ausgaben für den Beruf. Die Lohnsteuerbescheinigung bekommst du auch von deinem Arbeitgeber.',
+        `Kostenlos geht es über ELSTER. Ohne Konto dauert die Registrierung aber bis zu zehn Werktage.${daysLeft <= 20 ? ` Für ${Y - 4} ist das jetzt sehr knapp.` : ''}`,
+        'Schneller startest du mit einem Steuerprogramm. Taxfix gibt nach eigenen Angaben ohne ELSTER-Konto und ohne Unterschrift ab, ein Ausweis genügt. Prüfe bei anderen Programmen vorher, wie du abgibst.'
       ],
+      links: [['WISO Steuer', 'https://www.buhl.de/steuer/rueckwirkend-abgeben/'], ['Taxfix', 'https://taxfix.de/'], ['ELSTER', 'https://www.elster.de/'], ['Programme im Vergleich (Finanztip)', 'https://www.finanztip.de/steuersoftware/']],
+      linksNote: 'WISO Steuer und Taxfix können auch ältere Jahre und kosten etwa 35 bis 70 €. Prüfe vor dem Bezahlen, ob dein Jahr dabei ist. Wir bekommen für diese Links nichts.',
       note: 'Der Durchschnitt stammt vom Statistischen Bundesamt und gilt nur für Arbeitnehmer, die etwas zurückbekamen. Es kann auch weniger oder nichts sein.',
       source: ['Statistisches Bundesamt', 'https://www.destatis.de/DE/Themen/Staat/Steuern/Lohnsteuer-Einkommensteuer/im-fokus-steuererklaerung.html'],
       ics: `Freiwillige Steuererklärung ${Y - 4} abgeben`
@@ -50,8 +55,10 @@
       steps: [
         'Die Abrechnung muss spätestens zwölf Monate nach Ende des Abrechnungszeitraums bei dir sein.',
         'Kam sie später, kann der Vermieter in der Regel keine Nachzahlung mehr verlangen. Ein Guthaben steht dir trotzdem zu.',
-        'Trag unten zwei Daten ein. Du siehst sofort, ob die Abrechnung zu spät kam.'
+        `Noch keine Abrechnung für das Kalenderjahr ${Y - 1}? Kommt sie erst ${Y + 1}, musst du in der Regel nichts nachzahlen. Lass dich am 1. Januar erinnern und schau dann nach.`,
+        'Schon eine Abrechnung da? Trag zwei Daten ein. Du siehst sofort, ob sie zu spät kam.'
       ],
+      remind: { date: [Y + 1, 1, 1], label: 'Erinnerung am 1. Januar', title: `Nachsehen: Ist die Nebenkostenabrechnung ${Y - 1} da?`, text: `Kam sie erst nach dem 31.12.${Y}, musst du in der Regel nichts nachzahlen. Prüfen: https://kramurai.github.io/nebenkosten-frist/` },
       note: 'Ausnahme: Der Vermieter hat die Verspätung nicht zu vertreten. Nicht gezahlte Vorauszahlungen kann er weiter verlangen.',
       source: ['§ 556 BGB', LAW + 'bgb/__556.html'], letter: 'nebenkosten'
     },
@@ -203,11 +210,14 @@
   function resultCard(t, open) {
     const body = el('div', { class: 'gc-body' },
       el('ol', {}, ...t.steps.map(s => el('li', {}, s))),
+      t.links && el('p', { class: 'gc-links' }, ...t.links.flatMap((x, i) => i ? [' · ', link(x)] : [link(x)])),
+      t.linksNote && el('p', { class: 'gc-hint' }, t.linksNote),
       t.note && el('p', { class: 'gc-note' }, t.note),
       el('div', { class: 'gc-actions' },
-        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : 'Brief erstellen'),
+        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : 'Brief erstellen'),
         t.helper && el('a', { class: 'btn btn-primary', href: t.helper[1] }, t.helper[0]),
-        t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender')),
+        t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender'),
+        t.remind && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, t.remind.label)),
       el('p', { class: 'gc-source' }, 'Quelle: ', link(t.source), t.source2 && ' · ', t.source2 && link(t.source2)));
     const urgent = t.yearEnd && daysLeft <= 31;
     return el('details', { class: `gc-result${urgent ? ' urgent' : ''}`, open: open },
@@ -242,11 +252,14 @@
     copy(url, 'Link kopiert. Deine Auswahl ist darin nicht enthalten.');
   }
   function calendar(t) {
-    const day = `${Y}1231`, next = `${Y + 1}0101`;
+    const r = t.remind, at = r ? new Date(r.date[0], r.date[1] - 1, r.date[2]) : yearEnd;
+    const key = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, day = key(at), next = key(addDays(at, 1));
+    const esc = x => x.replace(/([\\,;])/g, '\\$1');
+    const title = r ? r.title : `Letzter Tag: ${t.ics}`;
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kramurai//Geld-zurueck-Check//DE', 'BEGIN:VEVENT', `UID:${t.id}-${Y}@kramurai.github.io`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:Letzter Tag: ${t.ics}`,
-      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t.ics}`, 'TRIGGER:-P2D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+      `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${esc(title)}`, ...(r ? [`DESCRIPTION:${esc(r.text)}`] : []),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, r ? 'TRIGGER:PT10H' : 'TRIGGER:-P2D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
     const a = el('a', { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: `Frist_${t.id}_${Y}.ics` });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     say('Kalendereintrag erstellt. Öffne die Datei, um ihn zu übernehmen.');
@@ -355,6 +368,41 @@
     }
   };
 
+  letters.gutschein = {
+    title: 'Nachricht zum Gutschein', message: true,
+    fields: [
+      { id: 'kauf', label: 'Gutschein gekauft am', date: true, past: true, hint: 'Bei einem Geschenk zählt das Datum auf dem Gutschein.' },
+      { id: 'frist', label: 'Aufgedruckt gültig bis', date: true, optional: true, hint: 'Leer lassen, wenn nichts draufsteht.' },
+      { id: 'an', label: 'Name des Händlers' },
+      { id: 'name', label: 'Dein Name', auto: 'name' },
+      { id: 'betrag', label: 'Wert in Euro', optional: true, num: true },
+      { id: 'nummer', label: 'Gutscheinnummer', optional: true }],
+    state(v) {
+      const end = new Date(parse(v.kauf).getFullYear() + 3, 11, 31), printed = v.frist ? parse(v.frist) : null;
+      return { end, printed, over: end < today, short: !!printed && printed < today && end >= today, days: Math.round((end - today) / 864e5) };
+    },
+    check(v) {
+      if (v.frist && parse(v.frist) < parse(v.kauf)) return { kind: 'stop', text: 'Die aufgedruckte Frist kann nicht vor dem Kauf liegen. Bitte prüfe die beiden Daten.' };
+      const s = L_g.state(v);
+      if (s.over) {
+        if (s.printed && s.printed >= today) return { kind: 'ok', text: `Laut Aufdruck gilt dein Gutschein noch bis zum ${de(s.printed)}. Lös ihn am besten vorher ein.` };
+        return { kind: 'wait', text: `Die drei Jahre endeten am ${de(s.end)}. Der Händler darf jetzt ablehnen. Freundlich fragen kostet aber nichts.` };
+      }
+      const hurry = s.days <= 31 ? ` Eine Nachricht allein hält die Frist nicht sicher an. Lös ihn am besten bis zum ${de(s.end)} ein.` : '';
+      if (s.short) return { kind: 'ok', text: `Die aufgedruckte Frist ist vorbei, die drei Jahre laufen aber bis zum ${de(s.end)}. Oft ist die kürzere Frist unwirksam. Frag nach.${hurry}` };
+      return { kind: 'ok', text: `Dein Gutschein gilt in der Regel bis zum ${de(s.end)}.${s.printed && s.printed < s.end ? ` Aufgedruckt ist der ${de(s.printed)}, halte dich sicherheitshalber daran.` : ''}${hurry}` };
+    },
+    subject: v => 'Mein Gutschein' + (v.nummer ? `, Nummer ${v.nummer}` : ''),
+    text: v => {
+      const s = L_g.state(v), worth = euro(v.betrag) ? ` über ${euro(v.betrag)}` : '', reply = !s.over && s.days < 14 ? (s.days < 2 ? 'Bitte antworten Sie mir umgehend.' : `Bitte antworten Sie mir noch vor dem ${de(s.end)}.`) : `Bitte antworten Sie mir bis zum ${de(addDays(today, 14))}.`;
+      const first = `ich habe einen Gutschein Ihres Hauses${worth}, gekauft am ${de(parse(v.kauf))}.`;
+      if (s.over && !(s.printed && s.printed >= today)) return [first, 'Leider habe ich ihn nicht rechtzeitig eingelöst. Ich weiß, dass die übliche Frist vorbei ist. Können Sie ihn aus Kulanz noch annehmen oder verlängern?', `Darüber würde ich mich sehr freuen. ${reply}`];
+      if (s.short) return [first, `Aufgedruckt ist eine Gültigkeit bis zum ${de(s.printed)}. Die gesetzliche Verjährungsfrist von drei Jahren läuft aber noch bis zum ${de(s.end)}. Bitte lösen Sie den Gutschein deshalb ein oder stellen Sie mir einen neuen aus.`, `Falls Sie das ablehnen, zahlen Sie mir bitte den Wert abzüglich Ihres entgangenen Gewinns aus. ${reply}`];
+      return [first, 'Ich kann ihn voraussichtlich nicht rechtzeitig einlösen. Bitte verlängern Sie ihn oder stellen Sie mir einen neuen mit späterem Datum aus.', `Bitte bestätigen Sie mir die Verlängerung schriftlich. ${reply}`];
+    }
+  };
+  const L_g = letters.gutschein;
+
   const draft = {};
   function letter(kind, quiet) {
     const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse });
@@ -362,7 +410,7 @@
       el('h2', {}, L.title), el('p', { class: 'gc-hint' }, 'Deine Angaben bleiben in diesem Tab und werden nicht gespeichert.'));
     const rows = {}, isBasic = f => f.date || f.select || f.basic;
     // Erst das Ergebnis, dann die Angaben für den Brief.
-    const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, 'Für den Brief'));
+    const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, L.message ? 'Für die Nachricht' : 'Für den Brief'));
     const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen' }[kind] || 'Weiter';
     const go = el('button', { type: 'submit', class: 'btn btn-primary' }, firstLabel);
     L.fields.forEach(f => {
@@ -380,7 +428,7 @@
     const active = f => !f.when || f.when(v);
     const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); });
     toggle();
-    const unlock = on => { rest.hidden = !on; go.textContent = on ? 'Brief ansehen' : firstLabel; };
+    const unlock = on => { rest.hidden = !on; go.textContent = on ? (L.message ? 'Nachricht ansehen' : 'Brief ansehen') : firstLabel; };
     form.append(el('div', { id: 'verdict', role: 'status' }), rest, el('div', { class: 'gc-actions' }, go, !tool && el('button', { type: 'button', class: 'btn btn-secondary', onclick: results }, 'Zurück zum Ergebnis')));
     if (v.an) unlock(true); // „Ändern“ aus dem fertigen Brief
     form.addEventListener('submit', ev => {
@@ -416,19 +464,19 @@
     const L = letters[kind], v = draft[kind];
     const subject = typeof L.subject === 'function' ? L.subject(v) : L.subject;
     const paras = ['Guten Tag,', ...L.text(v), 'Mit freundlichen Grüßen'];
-    const full = [v.name, v.adresse, '', v.an, '', de(today), '', subject, '', paras.join('\n\n'), '', v.name].join('\n');
+    const full = L.message ? [`Betreff: ${subject}`, '', paras.join('\n\n'), v.name].join('\n') : [v.name, v.adresse, '', v.an, '', de(today), '', subject, '', paras.join('\n\n'), '', v.name].join('\n');
     const lines = t => t.split('\n').flatMap((x, i) => i ? [el('br'), x] : [x]);
     show(el('div', {},
-      el('div', { class: 'gc-card no-print' }, el('h2', {}, 'Dein Brief ist fertig'),
+      el('div', { class: 'gc-card no-print' }, el('h2', {}, L.message ? 'Deine Nachricht ist fertig' : 'Dein Brief ist fertig'),
         el('p', { class: `gc-verdict ${res.kind}` }, res.text),
-        el('p', { class: 'gc-hint' }, 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
-        el('div', { class: 'gc-actions' }, el('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Drucken oder als PDF speichern'),
-          el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren'),
+        el('p', { class: 'gc-hint' }, L.message ? 'Lies sie durch und schick sie per E-Mail oder über das Kontaktformular des Händlers. Bewahre die Antwort auf.' : 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
+        el('div', { class: 'gc-actions' }, L.message ? el('button', { type: 'button', class: 'btn btn-primary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren') : el('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Drucken oder als PDF speichern'),
+          L.message ? el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => window.print() }, 'Drucken') : el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren'),
           el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => letter(kind) }, 'Ändern'),
           !tool && el('button', { type: 'button', class: 'linkish', onclick: results }, 'Zurück zum Ergebnis')),
         el('p', { class: 'gc-status', role: 'status', id: 'status' })),
       el('article', { class: 'letter', 'aria-label': 'Brief' },
-        el('p', { class: 'l-from' }, ...lines(`${v.name}\n${v.adresse}`)), el('p', { class: 'l-to' }, ...lines(v.an)),
+        el('p', { class: 'l-from' }, ...lines([v.name, v.adresse].filter(Boolean).join('\n'))), el('p', { class: 'l-to' }, ...lines(v.an)),
         el('p', { class: 'l-date' }, de(today)), el('p', { class: 'l-subject' }, subject),
         ...paras.map(p => el('p', {}, p)), el('p', { class: 'l-sign' }, v.name))
     ));
