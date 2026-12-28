@@ -92,6 +92,20 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     await p.selectOption('#f-was','guthaben');assert(await p.locator('#f-rechnung').isVisible());await fill(p,{rechnung:'2026-12-01'});await send(p);await fill(p,who);await send(p);
     assert((await p.locator('.letter').innerText()).includes('01.12.2026 weist ein Guthaben'));await p.context().close();results.push('strom-fristen'); }
 
+  // Gutschein: laufende, verkürzte und abgelaufene Frist
+  { const go=async(day,f,w)=>{const p=await open(day);await ask(p,['gutschein']);await letter(p,'Gutschein einlösen','Nachricht an den Händler');await fill(p,f);await send(p);const v=await p.locator('.gc-verdict').innerText();for(const x of w)assert(v.includes(x),x+' | '+v);return p};
+    const who2={an:'Muster GmbH',name:'Erika Beispiel',betrag:'50',nummer:'A-1'};
+    let p=await go('2026-12-28',{kauf:'2023-05-10'},['bis zum 31.12.2026','hält die Frist nicht sicher an']);await fill(p,who2);await send(p);let t=await p.locator('.letter').innerText();for(const x of ['50,00 €','10.05.2023','Nummer A-1','verlängern','noch vor dem 31.12.2026'])assert(t.includes(x),x+t);assert.equal(await p.locator('.gc-card h2').first().innerText(),'Deine Nachricht ist fertig');await p.context().close();
+    p=await go('2026-12-28',{kauf:'2025-03-01',frist:'2026-03-01'},['Die aufgedruckte Frist ist vorbei','31.12.2028']);assert(!(await p.locator('.gc-verdict').innerText()).includes('sicher an'));await fill(p,who2);await send(p);t=await p.locator('.letter').innerText();assert(t.includes('entgangenen Gewinns')&&t.includes('31.12.2028'));await p.context().close();
+    p=await go('2027-01-01',{kauf:'2023-05-10'},['endeten am 31.12.2026']);await fill(p,who2);await send(p);assert((await p.locator('.letter').innerText()).includes('Kulanz'));await p.context().close();
+    p=await go('2027-01-01',{kauf:'2023-05-10',frist:'2028-05-10'},['Laut Aufdruck','10.05.2028']);await p.context().close();
+    p=await go('2026-12-28',{kauf:'2025-03-01',frist:'2024-03-01'},['nicht vor dem Kauf']);assert.equal(await p.locator('#f-an').isVisible(),false);assert.deepEqual(p.errs,[]);await p.context().close();results.push('gutschein-nachrichten'); }
+
+  // Steuer: Hinweis nur kurz vor Fristende, keine Provisionslinks; Nebenkosten-Erinnerung
+  { let p=await open('2026-12-28');await ask(p,['steuer']);let t=await p.locator('.gc-result').innerText();for(const x of ['Für 2023 bis 2025','Für 2022 ist das jetzt sehr knapp','Wir bekommen für diese Links nichts'])assert(t.includes(x),x);for(const h of await p.locator('.gc-links a').evaluateAll(a=>a.map(x=>x.href)))assert(!h.includes('?')&&!h.includes('#'),h);await p.context().close();
+    p=await open('2027-03-01');await ask(p,['steuer']);t=await p.locator('.gc-result').innerText();assert(!t.includes('sehr knapp')&&t.includes('Für 2024 bis 2026'));await p.context().close();
+    p=await open('2026-12-28');await ask(p,['nebenkosten']);const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Erinnerung am 1. Januar'}).click()]);const ics=fs.readFileSync(await d.path(),'utf8');for(const x of ['DTSTART;VALUE=DATE:20270101','DTEND;VALUE=DATE:20270102','Nebenkostenabrechnung 2025','TRIGGER:PT10H'])assert(ics.includes(x),x+ics);await p.context().close();results.push('steuer-und-erinnerung'); }
+
   // Kalender und Links
   { const p=await open('2026-12-27');await ask(p);const [d]=await Promise.all([p.waitForEvent('download'),p.locator('.gc-result').first().getByRole('button',{name:'Frist in Kalender'}).click()]);
     const ics=fs.readFileSync(await d.path(),'utf8');assert(ics.includes('DTSTART;VALUE=DATE:20261231')&&ics.includes('END:VCALENDAR\r\n'));
