@@ -83,3 +83,9 @@
 .gc-tips li{margin:0 0 8px}
 .gc-rest{margin:22px 0 12px}
 .gc-links{margin:12px 0 6px;font-weight:700;line-height:1.9}
+.gc-sum{margin:14px 0 0;font-variant-numeric:tabular-nums}
+.gc-sum div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #c3d6ca}
+.gc-sum dt{min-width:0}
+.gc-sum dd{margin:0;white-space:nowrap}
+.gc-sum div:first-child{border-top:0}
+.gc-sum div:has(dt:first-child):nth-last-child(-n+2){font-weight:800}
