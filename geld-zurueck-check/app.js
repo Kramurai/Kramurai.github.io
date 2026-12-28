@@ -79,9 +79,11 @@
       deadline: 'Bis zu 4 Jahre rückwirkend',
       steps: [
         'Mehr als 2 % des jährlichen Familien-Bruttoeinkommens musst du nicht zuzahlen, bei anerkannter chronischer Krankheit 1 %. Freibeträge für Partner und Kinder senken die Grenze.',
+        'Ab 2027 steigen die Zuzahlungen um die Hälfte, bei Medikamenten auf 7,50 bis 15 €. Die Grenze erreichst du damit schneller.',
         'Belege sammeln. Viele Apotheken drucken dir eine Jahresübersicht aus.',
         'Bei deiner Krankenkasse den Antrag auf Zuzahlungsbefreiung oder Erstattung stellen. Sie meldet sich nicht von selbst.'
       ],
+      letter: 'zuzahlung',
       source: ['Verbraucherzentrale', 'https://www.verbraucherzentrale.de/wissen/gesundheit-pflege/krankenversicherung/zuzahlungen-die-regeln-fuer-eine-befreiung-11108'],
       source2: ['Finanztip', 'https://www.finanztip.de/gkv/zuzahlungsbefreiung/']
     },
@@ -214,7 +216,7 @@
       t.linksNote && el('p', { class: 'gc-hint' }, t.linksNote),
       t.note && el('p', { class: 'gc-note' }, t.note),
       el('div', { class: 'gc-actions' },
-        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : 'Brief erstellen'),
+        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : 'Brief erstellen'),
         t.helper && el('a', { class: 'btn btn-primary', href: t.helper[1] }, t.helper[0]),
         t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender'),
         t.remind && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, t.remind.label)),
@@ -403,15 +405,65 @@
   };
   const L_g = letters.gutschein;
 
+  // § 62 SGB V: Freibetrag Partner = 15 % der Bezugsgröße, Kind = Freibeträge nach § 32 Abs. 6 EStG. Jedes Jahr ergänzen.
+  const COPAY = {
+    2026: { partner: 7119, kind: 9756, regel: 563 * 12 },
+    2027: { partner: 7434, kind: 10056, regel: 563 * 12 }
+  };
+  const copayYears = Object.keys(COPAY).map(Number).filter(y => y <= Y + 1 && y >= Y - 4).sort((a, b) => b - a);
+  const copayDefault = String(copayYears.includes(today.getMonth() < 6 ? Y - 1 : Y) ? (today.getMonth() < 6 ? Y - 1 : Y) : copayYears[0]);
+  function copay(v) {
+    const T = COPAY[v.jahr], kids = Number(v.kinder || 0), pct = v.chronisch === 'ja' ? 1 : 2, base = v.sozial === 'ja' ? T.regel : num(v.einnahmen);
+    const minusP = v.sozial !== 'ja' && v.partner === 'ja' ? T.partner : 0, minusK = v.sozial !== 'ja' ? kids * T.kind : 0;
+    const rest = Math.max(0, base - minusP - minusK), limit = Math.round(rest * pct) / 100, paid = num(v.gezahlt);
+    return { kids, pct, base, minusP, minusK, rest, limit, paid, back: Math.round((paid - limit) * 100) / 100, year: Number(v.jahr), many: v.partner === 'ja' || kids > 0 };
+  }
+  const euro0 = n => n ? euro(n) : '0,00 €';
+  letters.zuzahlung = {
+    title: 'Deine Grenze für Zuzahlungen',
+    init: { jahr: copayDefault, sozial: 'nein', partner: 'nein', chronisch: 'nein' },
+    fields: [
+      { id: 'jahr', label: 'Für welches Jahr?', select: copayYears.map(y => [String(y), y === Y + 1 ? `${y} (Vorausschau)` : String(y)]) },
+      { id: 'sozial', label: 'Bekommt ihr das ganze Jahr Grundsicherung oder Sozialhilfe?', select: [['nein', 'Nein'], ['ja', 'Ja']] },
+      { id: 'einnahmen', label: 'Bruttoeinnahmen im ganzen Jahr in Euro', num: true, basic: true, hint: 'Alle im Haushalt zusammen: Lohn, Rente, Arbeitslosen- und Krankengeld, Miete, Zinsen. Nicht dazu gehören Kindergeld, Wohngeld, Pflegegeld und Elterngeld bis 300 € im Monat.', when: v => v.sozial !== 'ja' },
+      { id: 'partner', label: 'Verheiratet oder verpartnert, gemeinsamer Haushalt?', select: [['nein', 'Nein'], ['ja', 'Ja']], hint: 'Paare ohne Trauschein rechnen getrennt.' },
+      { id: 'kinder', label: 'Anzahl der Kinder im Haushalt', count: true, optional: true, basic: true, hint: 'Unter 18 oder familienversichert.' },
+      { id: 'chronisch', label: 'Schwerwiegend chronisch krank, von der Kasse anerkannt?', select: [['nein', 'Nein'], ['ja', 'Ja, mindestens eine Person']], hint: 'Dann gilt 1 % statt 2 %. Dafür brauchst du eine ärztliche Bescheinigung.' },
+      { id: 'gezahlt', label: 'Zuzahlungen in diesem Jahr in Euro', num: true, optional: true, basic: true, hint: 'Alle im Haushalt zusammen: Medikamente, Klinik, Reha, Physiotherapie, Hilfsmittel. Nicht dazu gehören Zahnersatz, Aufpreise über dem Festbetrag und Selbstzahlerleistungen.' },
+      ...person,
+      { id: 'an', label: 'Name und Anschrift der Krankenkasse', area: true },
+      { id: 'nummer', label: 'Versichertennummer', optional: true },
+      { id: 'iban', label: 'IBAN für die Erstattung', optional: true }],
+    check(v) {
+      const c = copay(v), y = c.year;
+      const rows = v.sozial === 'ja' ? [[`Regelsatz für ein Jahr`, euro(c.base)]] : [['Bruttoeinnahmen', euro(c.base)], c.minusP && ['Freibetrag Partner', '− ' + euro(c.minusP)], c.minusK && [c.kids === 1 ? 'Freibetrag für 1 Kind' : `Freibetrag für ${c.kids} Kinder`, '− ' + euro(c.minusK)], (c.minusP || c.minusK) && ['Bleibt', euro0(c.rest)]].filter(Boolean);
+      rows.push([`Deine Grenze (${c.pct} %)`, euro0(c.limit)]);
+      if (c.paid) rows.push(['Gezahlt', euro(c.paid)]);
+      const own = 'Verbindlich rechnet deine Krankenkasse.';
+      if (!c.limit) return { kind: 'info', rows, text: `Nach den Freibeträgen bleibt rechnerisch nichts übrig. Frag deine Krankenkasse nach der Befreiung für ${y}. ${own}` };
+      if (c.paid && c.back > 0) return { kind: 'ok', rows, text: y > Y ? `Deine Grenze für ${y} liegt bei ${euro(c.limit)}. Mit ${euro(c.paid)} wärst du ${euro(c.back)} darüber. Stell den Antrag, sobald du die Grenze erreicht hast.` : `Du hast ${euro(c.back)} mehr gezahlt als nötig. Dieses Geld kannst du dir für ${y} zurückholen. ${own}`, stop: y > Y };
+      if (c.paid && !c.back) return { kind: 'info', rows, text: `Du hast deine Grenze für ${y} genau erreicht.${y >= Y ? ' Beantrage jetzt die Befreiung für den Rest des Jahres.' : ' Eine Erstattung gibt es deshalb nicht.'} ${own}` };
+      if (c.paid) return { kind: 'info', rows, text: `Bis zu deiner Grenze für ${y} fehlen noch ${euro0(-c.back)}. ${y >= Y ? 'Sammle die Belege weiter.' : 'Eine Erstattung gibt es deshalb nicht.'} ${own}` };
+      return { kind: 'info', rows, text: `Mehr als ${euro(c.limit)} ${c.many ? 'müsst ihr' : 'musst du'} ${y} nicht zuzahlen. ${y >= Y ? 'Zahlst du regelmäßig mehr, kannst du den Betrag bei vielen Kassen gleich im Voraus zahlen und bist dann befreit.' : 'Trag deine Zuzahlungen ein, dann siehst du, ob du Geld zurückbekommst.'} ${own}` };
+    },
+    subject: v => `Erstattung von Zuzahlungen für ${v.jahr}` + (v.nummer ? `, Versichertennummer ${v.nummer}` : ''),
+    text: v => {
+      const c = copay(v), now_ = c.year === Y;
+      return [`${c.many ? 'in meinem Haushalt wurden' : 'ich habe'} im Jahr ${v.jahr}${now_ ? ' bisher' : ''} gesetzliche Zuzahlungen von ${euro(c.paid)} geleistet.`,
+        `Nach meiner Berechnung liegt die Belastungsgrenze nach § 62 SGB V bei ${euro(c.limit)} (${c.pct} % der maßgeblichen Einnahmen). Bitte erstatten Sie mir den übersteigenden Betrag von ${euro(c.back)} ${iban(v.iban)}.${now_ ? ` Bitte stellen Sie außerdem eine Befreiung für den Rest des Jahres ${v.jahr} aus.` : ''}`,
+        `Kopien der Belege und Einkommensnachweise füge ich bei${v.chronisch === 'ja' ? ', ebenso die ärztliche Bescheinigung über die schwerwiegende chronische Erkrankung' : ''}. Falls Sie die Originale, ein eigenes Formular oder weitere Unterlagen brauchen, schreiben Sie mir bitte.`];
+    }
+  };
+
   const draft = {};
   function letter(kind, quiet) {
-    const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse });
+    const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse, ...L.init });
     const form = el('form', { class: 'gc-card', novalidate: true },
       el('h2', {}, L.title), el('p', { class: 'gc-hint' }, 'Deine Angaben bleiben in diesem Tab und werden nicht gespeichert.'));
     const rows = {}, isBasic = f => f.date || f.select || f.basic;
     // Erst das Ergebnis, dann die Angaben für den Brief.
     const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, L.message ? 'Für die Nachricht' : 'Für den Brief'));
-    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen' }[kind] || 'Weiter';
+    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen' }[kind] || 'Weiter';
     const go = el('button', { type: 'submit', class: 'btn btn-primary' }, firstLabel);
     L.fields.forEach(f => {
       const id = `f-${f.id}`;
@@ -450,9 +502,10 @@
       const box = $('#verdict', form);
       if (first) { box.replaceChildren(); unlock(false); first.focus(); return; }
       const res = L.check(v);
-      box.replaceChildren(el('p', { class: `gc-verdict ${res.kind}` }, res.text));
-      unlock(res.kind !== 'stop');
-      if (res.kind === 'stop' || !ready) { box.scrollIntoView({ block: 'center' }); return; }
+      const halt = res.stop || res.kind === 'stop' || res.kind === 'info';
+      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', {}, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text)].filter(Boolean));
+      unlock(!halt);
+      if (halt || !ready) { box.scrollIntoView({ block: 'center' }); return; }
       validate(L.fields);
       if (first) { first.focus(); return; }
       preview(kind, res);

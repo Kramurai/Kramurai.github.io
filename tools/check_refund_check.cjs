@@ -51,8 +51,24 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     await p.pdf({path:path.join(out,'internet.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);await p.context().close();results.push('internet-tage-und-betraege'); }
 
   // Einzelseiten öffnen den Helfer direkt
-  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
-  results.push('drei-einzelseiten');
+  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet'],['zuzahlungsbefreiung-rechner','einnahmen']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
+  results.push('vier-einzelseiten');
+
+  // Zuzahlungen: von Hand nachgerechnete Fälle
+  { const p=await open('2027-01-08');await p.goto(base+'/zuzahlungsbefreiung-rechner/');assert.equal(await p.locator('#f-jahr').inputValue(),'2026');
+    const v=async o=>{const d={jahr:'2026',sozial:'nein',partner:'nein',chronisch:'nein'};for(const k of Object.keys(d))await p.selectOption('#f-'+k,o[k]||d[k]);if((o.sozial||'nein')==='nein')await p.fill('#f-einnahmen',o.e||'');await p.fill('#f-kinder',o.k||'');await p.fill('#f-gezahlt',o.z||'');await send(p);return p.locator('#verdict').innerText()};
+    let t=await v({e:'30000'});assert(/600,00 €/.test(t)&&/Trag deine Zuzahlungen ein/.test(t),t);assert.equal(await p.locator('#f-name').isVisible(),false);
+    t=await v({e:'30.000',jahr:'2027'});assert(/600,00 €/.test(t)&&/im Voraus/.test(t),t);
+    t=await v({e:'48000',partner:'ja',k:'2',z:'520'});assert(/7\.119,00/.test(t)&&/19\.512,00/.test(t)&&/21\.369,00/.test(t)&&/427,38/.test(t)&&/92,62 € mehr/.test(t),t);assert(await p.locator('#f-name').isVisible());
+    t=await v({e:'48000',partner:'ja',k:'2',jahr:'2027'});assert(/7\.434,00/.test(t)&&/20\.112,00/.test(t)&&/409,08/.test(t),t);
+    t=await v({e:'18000',chronisch:'ja',z:'180'});assert(/genau erreicht/.test(t),t);
+    t=await v({e:'18000',chronisch:'ja',z:'200,50'});assert(/20,50 € mehr/.test(t),t);
+    t=await v({sozial:'ja',z:'100'});assert(/6\.756,00/.test(t)&&/135,12/.test(t)&&/fehlen noch 35,12/.test(t),t);
+    t=await v({sozial:'ja',chronisch:'ja',z:'100'});assert(/67,56/.test(t)&&/32,44 € mehr/.test(t),t);
+    t=await v({e:'9000',k:'1'});assert(/rechnerisch nichts/.test(t),t);assert.equal(await p.locator('#f-name').isVisible(),false);
+    t=await v({e:''});assert.equal(await p.locator('#f-einnahmen-e').isVisible(),true);
+    t=await v({e:'48000',partner:'ja',k:'2',z:'520'});await fill(p,{...who,an:'Testkasse\nKassenweg 3\n12345 Musterstadt',nummer:'T000000000'});await send(p);const l=await p.locator('.letter').innerText();for(const x of ['Erstattung von Zuzahlungen für 2026, Versichertennummer T000000000','in meinem Haushalt wurden im Jahr 2026 gesetzliche Zuzahlungen von 520,00 € geleistet','427,38 €','92,62 €'])assert(l.includes(x),x+'\n'+l);assert(!/Rest des Jahres/.test(l));
+    await p.pdf({path:path.join(out,'zuzahlung.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k!=='kramurai-statistics-v1').length),0);await p.context().close();results.push('zuzahlung-zehn-faelle'); }
 
   // Foto-Protokoll
   { const p=await open('2026-12-27');await p.addInitScript(()=>{window.prints=0;window.print=()=>{window.prints++}});await p.goto(base+'/foto-protokoll/');
@@ -117,7 +133,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     for(const h of await p.locator('main a[href^="/"]').evaluateAll(a=>a.map(x=>x.href)))assert.equal((await p.request.get(h)).status(),200,h);assert.deepEqual(p.errs,[]);await p.context().close()}
   results.push('vier-breiten-und-startseite');
   // Neue Besucher ohne Statistik-Auswahl: Kein sichtbarer Knopf darf verdeckt sein.
-  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
+  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','zuzahlungsbefreiung-rechner/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
     const p=await open('2026-12-27',w,true,h);await p.goto(base+'/'+u);await p.waitForTimeout(150);assert(await p.locator('.statistics-panel').isVisible(),u);assert.equal(await p.locator('.statistics-panel').evaluate(e=>getComputedStyle(e).position),'static',u);
     const covered=await p.evaluate(()=>[...document.querySelectorAll('main a.btn,main a.button,main button')].filter(x=>{const q=x.getBoundingClientRect();if(!q.height||q.top<0||q.bottom>innerHeight||x.closest('.statistics-panel')||x.disabled||!x.checkVisibility({visibilityProperty:true}))return false;const e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return !(e&&(x.contains(e)||e.closest('.gc-go,.wizard-nav')))}).map(x=>x.textContent));assert.deepEqual(covered,[],u+w);assert(await noOverflow(p),u+w);await p.getByRole('button',{name:'Ohne Statistik'}).click();assert.equal(await p.locator('.statistics-panel').isVisible(),false);await p.context().close()}
   results.push('neue-besucher-statistik-abfrage');
