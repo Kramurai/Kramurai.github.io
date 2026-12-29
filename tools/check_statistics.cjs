@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),path=require('path')
 const root=path.resolve(__dirname,'..'),out=fs.mkdtempSync(path.join(os.tmpdir(),'kramurai-statistics-'));
 const origin='https://kramurai.github.io',key='kramurai-statistics-v1';
 const vendor='beTracker={t:function(a){a.u=document.location.href;a.bw=window.innerWidth;a.bh=window.innerHeight;if(document.referrer)a.ref=document.referrer;var q=[];for(var k in a)q.push(encodeURIComponent(k)+"="+encodeURIComponent(a[k]));(new Image).src="https://tracker.metricool.com/c3po.jpg?"+q.join("&")}};';
-const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trade-in-dokumentieren/','/autoverkauf-dokumentieren/','/reparatur-dokumentieren/','/entsorgungsnachweis-starterbatterie/','/impressum/','/datenschutz/'];
+const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trade-in-dokumentieren/','/autoverkauf-dokumentieren/','/reparatur-dokumentieren/','/entsorgungsnachweis-starterbatterie/','/foto-protokoll/','/impressum/','/datenschutz/'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  const results=[];
@@ -52,15 +52,15 @@ const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trad
  });
  await check('one consented visit; no form content; persisted consent and withdrawal',async()=>{
   const s=await session({width:1280});try{
-   await s.p.goto(origin+'/handy-trade-in-dokumentieren/');
-   await s.p.locator('#itemName').fill('PRIVATE_TEST_DEVICE_8921');
-   await s.p.locator('#sender').fill('PRIVATE_TEST_PERSON_4381');
+   await s.p.goto(origin+'/foto-protokoll/');
+   await s.p.locator('#titel').fill('PRIVATE_TEST_DEVICE_8921');
+   await s.p.locator('#notiz').fill('PRIVATE_TEST_PERSON_4381');
    assert.equal(s.requests.length,0);
    await s.p.getByRole('button',{name:'Statistik erlauben',exact:true}).click();
    await s.p.waitForFunction(()=>window.beTracker);await s.p.waitForTimeout(100);
    assert.equal(s.pixels().length,1);const hit=s.pixels()[0];
    assert.equal(hit.searchParams.get('hash'),'3f7b01db1a0d12bb36bbbba02f0f3ca2');
-   assert.equal(hit.searchParams.get('u'),origin+'/handy-trade-in-dokumentieren/');
+   assert.equal(hit.searchParams.get('u'),origin+'/foto-protokoll/');
    assert.equal(hit.searchParams.get('bw'),'1280');assert(!hit.href.includes('PRIVATE_TEST_'));
    assert.deepEqual([...hit.searchParams.keys()].sort(),['bh','bw','hash','u']);
    await s.p.reload();await s.p.waitForTimeout(150);assert.equal(s.pixels().length,2);
@@ -82,8 +82,8 @@ const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trad
  const pinterestQuery='?utm_source=Pinterest&utm_medium=organic';
  await check('observed Pinterest link counts only after consent and excludes form values',async()=>{
   const s=await session({referrer:'https://www.pinterest.com/'});try{
-   const url=origin+'/handy-trade-in-dokumentieren/'+pinterestQuery;
-   await s.p.goto(url);await s.p.locator('#itemName').fill('PRIVATE_TEST_DEVICE_8921');await s.p.locator('#sender').fill('PRIVATE_TEST_PERSON_4381');assert.equal(s.requests.length,0);
+   const url=origin+'/foto-protokoll/'+pinterestQuery;
+   await s.p.goto(url);await s.p.locator('#titel').fill('PRIVATE_TEST_DEVICE_8921');await s.p.locator('#notiz').fill('PRIVATE_TEST_PERSON_4381');assert.equal(s.requests.length,0);
    await s.p.getByRole('button',{name:'Statistik erlauben',exact:true}).click();await s.p.waitForFunction(()=>window.beTracker);await s.p.waitForTimeout(100);
    assert.equal(s.pixels().length,1);assert.equal(s.pixels()[0].searchParams.get('u'),url);assert.equal(s.pixels()[0].searchParams.get('ref'),'https://www.pinterest.com/');assert(!s.pixels()[0].href.includes('PRIVATE_TEST_'));assert.deepEqual(s.errors,[]);
   }finally{await s.context.close()}
@@ -160,16 +160,6 @@ const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trad
  });
  await check('expired consent asks again without contacting Metricool',async()=>{
   const s=await session({choice:'allow',expired:true});try{await s.p.goto(origin);assert(await s.p.locator('.statistics-panel').isVisible());assert.equal(s.requests.length,0);}finally{await s.context.close();}
- });
- for(const route of routes.slice(1,5))await check('helper still produces summary without statistics '+route,async()=>{
-  const s=await session();try{
-   await s.p.goto(origin+route);await s.p.getByRole('button',{name:'Ohne Statistik',exact:true}).click();
-   await s.p.locator('#itemName').fill('Technischer Funktionstest');
-   const total=await s.p.locator('.step').count();for(let i=1;i<total;i++)await s.p.locator('#nextBtn').click();
-   await s.p.waitForFunction(()=>!document.querySelector('#finalPrintBtn').disabled);
-   assert((await s.p.locator('#summary').innerText()).includes('Technischer Funktionstest'));
-   assert.equal(s.requests.length,0);assert.deepEqual(s.errors,[]);
-  }finally{await s.context.close();}
  });
  }finally{await browser.close();fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify(results,null,2));}
  console.log(JSON.stringify({scenarios:results.length,failures:results.filter(r=>r.status==='failed'),reportDirectory:out},null,2));

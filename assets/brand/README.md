@@ -1,6 +1,6 @@
 # Kramurai-Markenassets
 
-Die freigegebenen Vektorformen sind auf allen sieben Website-Seiten eingebunden. Inhalte, Seitenfarben, Navigation und Formularabläufe bleiben erhalten. Der Claim lautet „Einfach. Nützlich. Kostenlos.“.
+Die freigegebenen Vektorformen sind auf allen Website-Seiten eingebunden. Inhalte, Seitenfarben, Navigation und Formularabläufe bleiben erhalten. Der Claim lautet „Einfach. Nützlich. Kostenlos.“.
 
 ## Verwendung
 
@@ -15,16 +15,6 @@ Die freigegebenen Vektorformen sind auf allen sieben Website-Seiten eingebunden.
 - `apple-touch-icon.png`: 180-Pixel-Symbol für Smartphone-Verknüpfungen; identische Kopie unter `/apple-touch-icon.png`.
 
 Die SVG-Dateien enthalten ausgeformte Schriftpfade und benötigen keine installierte Schrift. Die Schriftlizenz liegt in `FONT-LICENSE.txt`. Wortmarke, Rabe und Kombinationen stammen aus dem freigegebenen Kramurai-Markenpaket 1.0. Kleine Darstellungen verwenden die kompakte Füllung, größere Anwendungen die detaillierte Füllung.
-
-## PDF-Vorlage
-
-Die Website bietet `/assets/entsorgungsnachweis-starterbatterie-v1.4.pdf` zum Download an. Die freigegebene Version 1.4 enthält die bereits vorhandene Gestaltung mit Vektorlogo und Vektorwortmarke im Kopfbereich, zwei Seiten und zehn unveränderte interaktive Formularfelder.
-
-Die ältere `/assets/entsorgungsnachweis-starterbatterie-v1.0.pdf` bleibt unter ihrer bisherigen Adresse erreichbar, damit bestehende Links gültig bleiben.
-
-`tools/brand_starterbatterie.py` reproduziert den Markenaustausch. Der unveränderte Ausgangsstand der Website-Vorlage ist im Git-Commit `06f5c32d86aec0d67c7f1c750ccefc5b9378efb6` enthalten. Das Skript erwartet eine Originaldatei unter `--source`, einen Zielpfad unter `--output` und die freigegebenen SVGs unter `--raven` und `--wordmark`. Der zusätzliche Schalter `--replace-header-images` ersetzt ausschließlich die zwei älteren Raster-Markenbilder in der separat vorhandenen Version 1.4.
-
-Zusätzliche Vorschläge zu Texten, Farben, Seitenaufteilung oder Navigation werden vor einer Umsetzung separat vorgestellt und vom Nutzer entschieden.
 
 ## Farbstand 10. Oktober 2026
 

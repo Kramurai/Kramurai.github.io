@@ -26,11 +26,12 @@
 
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/register-theme.css?v=20261010-claim-v1">
+  <link rel="stylesheet" href="/assets/old-cases.css?v=20261229-1">
+  <script defer src="/assets/old-cases.js?v=20261229-1"></script>
   <style id="kramurai-raven-home">
   .home-main{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   .home-card-main{grid-column:1/-1}
   .home-old{margin-top:16px}
-  .home-old summary{cursor:pointer;font-weight:700;padding:10px 2px}
   .home-card{display:flex;flex-direction:column;background:#fff;border:2px solid #527765;border-top:4px solid #b8462e;border-radius:18px;padding:24px;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
   .home-card:hover{border-color:#1b6258}
   .home-card h3{font-size:1.45rem;line-height:1.2;margin:0 0 8px}
@@ -200,7 +201,7 @@
         </a>
         <a class="home-card" id="batterie" href="/entsorgungsnachweis-starterbatterie/">
           <h3>Batteriepfand</h3>
-          <p>Vordruck für die Annahmestelle, damit der Onlinehändler 7,50 € erstattet.</p>
+          <p>Neutraler Vordruck und Nachricht, damit der Onlinehändler 7,50 € erstattet.</p>
           <span class="card-link">Vordruck laden →</span>
         </a>
       </div>
@@ -218,16 +219,7 @@
         <p>Fotos und Notizen in einem PDF, zum Beispiel für Retoure, Reparatur, Mietwagen, Verkauf oder Wohnungsübergabe.</p>
         <span class="card-link">Protokoll anlegen →</span>
       </a>
-      <details class="home-old">
-        <summary>Gespeicherte Vorgänge aus älteren Helfern öffnen</summary>
-        <ul class="home-more">
-          <li><a id="reparatur" href="/reparatur-dokumentieren/">Reparatur</a></li>
-          <li><a id="router" href="/router-zurueckgeben/">Router oder Mietgerät</a></li>
-          <li><a id="trade-in" href="/handy-trade-in-dokumentieren/">Handyverkauf</a></li>
-          <li><a id="autoverkauf" href="/autoverkauf-dokumentieren/">Autoverkauf</a></li>
-          <li><a id="retoure" href="/retoure-dokumentieren/">Retoure</a></li>
-        </ul>
-      </details>
+      <div class="old-cases home-old" data-old-cases hidden></div>
     </section>
 
     <section class="trust-section" id="warum">
@@ -249,7 +241,7 @@
             </div>
             <div class="trust-item">
               <strong>Daten möglichst lokal</strong>
-              <p>Fotos und Eingaben der neuen Helfer werden direkt im Browser verarbeitet und nicht automatisch an Kramurai übertragen.</p>
+              <p>Fotos und Eingaben bleiben in deinem Browser und werden nicht an Kramurai übertragen.</p>
             </div>
             <div class="trust-item">
               <strong>Klare Grenzen</strong>

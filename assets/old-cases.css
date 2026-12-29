@@ -1,0 +1,7 @@
+.old-cases h2{font-size:1.35rem;margin:0 0 8px}
+.old-cases ul{list-style:none;margin:0 0 10px;padding:0}
+.old-cases li{border-top:1px solid #8fae9e;padding:12px 0}
+.old-cases li p{margin:0 0 8px;font-weight:700;overflow-wrap:anywhere}
+.old-cases button{font:inherit;font-weight:700;cursor:pointer;min-height:48px;border-radius:12px;padding:10px 16px;margin-right:8px;background:#fff;color:#18372f;border:2px solid #8fae9e}
+.old-cases .linkish{background:none;border-color:transparent;color:#245f57;text-decoration:underline}
+.old-cases button:focus-visible{outline:3px solid #b8462e;outline-offset:2px}
