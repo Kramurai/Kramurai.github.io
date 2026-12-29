@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Router zurückgeben | Kramurai</title>
-  <meta name="description" content="Fotografiere Gerät, Seriennummer, Zubehör und Einlieferungsbeleg. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.">
-  <meta name="robots" content="noindex,follow">
+  <title>Router zurückschicken: Rückgabe als PDF festhalten | Kramurai</title>
+  <meta name="description" content="Router oder Mietgerät zurückschicken: Gerät, Seriennummer, Zubehör und Einlieferungsbeleg fotografieren und als PDF sichern. Kostenlos und ohne Anmeldung.">
+  <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://kramurai.github.io/router-zurueckgeben/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kramurai">
   <meta property="og:locale" content="de_DE">
-  <meta property="og:title" content="Router zurückgeben | Kramurai">
-  <meta property="og:description" content="Fotografiere Gerät, Seriennummer, Zubehör und Einlieferungsbeleg. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.">
+  <meta property="og:title" content="Router zurückschicken: Rückgabe als PDF festhalten | Kramurai">
+  <meta property="og:description" content="Router oder Mietgerät zurückschicken: Gerät, Seriennummer, Zubehör und Einlieferungsbeleg fotografieren und als PDF sichern. Kostenlos und ohne Anmeldung.">
   <meta property="og:url" content="https://kramurai.github.io/router-zurueckgeben/">
   <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Router zurückgeben | Kramurai">
-  <meta name="twitter:description" content="Fotografiere Gerät, Seriennummer, Zubehör und Einlieferungsbeleg. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.">
+  <meta name="twitter:title" content="Router zurückschicken: Rückgabe als PDF festhalten | Kramurai">
+  <meta name="twitter:description" content="Router oder Mietgerät zurückschicken: Gerät, Seriennummer, Zubehör und Einlieferungsbeleg fotografieren und als PDF sichern. Kostenlos und ohne Anmeldung.">
   <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta name="twitter:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
   <link rel="stylesheet" href="/styles.css">
@@ -31,8 +31,10 @@
   <meta name="application-name" content="Kramurai">
   <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
   <script defer src="/assets/statistics.js?v=20261227-slot"></script>
-  <script defer src="/assets/old-cases.js?v=20261229-1"></script>
+  <script defer src="/foto-protokoll/app.js?v=20261229-1"></script>
+  <link rel="stylesheet" href="/foto-protokoll/foto.css?v=20261229-1">
   <link rel="stylesheet" href="/assets/old-cases.css?v=20261229-1">
+  <script defer src="/assets/old-cases.js?v=20261229-1"></script>
 </head>
 <body class="gc-page">
 <header class="site-header">
@@ -49,15 +51,36 @@
   </header>
 
 <main class="wrap gc-wrap">
-  <h1>Router zurückgeben</h1>
-  <section class="gc-card">
-    <h2>Das geht jetzt mit dem Foto-Protokoll</h2>
-    <p class="gc-lead">Fotografiere Gerät, Seriennummer, Zubehör und Einlieferungsbeleg. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.</p>
-    <a class="btn btn-primary btn-big" href="/foto-protokoll/">Foto-Protokoll öffnen</a>
-    <p class="gc-hint">Den früheren Helfer auf dieser Seite gibt es nicht mehr.</p>
+  <h1 class="no-print">Router zurückschicken</h1>
+
+  <form class="gc-card no-print" id="protokoll" data-liste="router">
+    <h2>Rückgabe als PDF festhalten</h2>
+    <p class="gc-lead">Halte fest, welches Gerät du mit welchem Zubehör zurückschickst. Das hilft, wenn der Anbieter die Rückgabe bestreitet.</p>
+    <p class="gc-hint">Nichts wird hochgeladen oder gespeichert. Lass den Tab offen, bis das PDF fertig ist.</p>
+    <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Mach die Fotos am besten mit der Kamera-App. Dann behältst du die Originale und kannst das PDF später erstellen.</p><ul id="vorschlagsliste"></ul></div>
+    <div class="gc-actions"><label class="btn btn-secondary fp-add" for="fotos">Andere Fotos hinzufügen</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple></div>
+    <p class="gc-status" role="status" id="meldung"></p>
+    <ol class="fp-list" id="liste"></ol>
+    <h3 class="fp-sub">Angaben <span class="gc-opt">(freiwillig)</span></h3>
+    <div id="angaben"></div>
+    <div class="gc-field"><label for="notiz">Notizen</label><p class="gc-hint" id="notiz-h">Zum Beispiel Zustand oder Name des Mitarbeiters im Shop</p><textarea id="notiz" rows="4" aria-describedby="notiz-h"></textarea></div>
+    <button type="submit" class="btn btn-primary btn-big">Als PDF speichern</button>
+    <p class="gc-hint">Wähle im Druckfenster „Als PDF speichern“. Auf dem iPhone tippst du dort auf Teilen und sicherst die Datei.</p>
+  </form>
+  <article class="letter fp-doc" id="dokument" hidden></article>
+  <section class="gc-list no-print">
+    <h2>Gut zu wissen</h2>
+    <ul class="gc-tips">
+      <li>Nimm die Adresse und die Frist aus dem Schreiben deines Anbieters. Nutze seinen Rücksendeschein, wenn er einen schickt.</li>
+      <li>Setz den Router vorher auf Werkseinstellungen zurück. Dann sind deine Zugangsdaten weg.</li>
+      <li>Heb den Einlieferungsbeleg auf, bis der Anbieter die Rückgabe bestätigt und nichts mehr abbucht.</li>
+    </ul>
+    <p class="gc-links"><a href="/geld-zurueck-check/">Was steht dir noch zu? Zum Geld-zurück-Check</a></p>
+    <p class="gc-source">Allgemeine Informationen, keine Rechtsberatung. Geprüft am 29.12.2026.</p>
   </section>
-  <section class="gc-list old-cases" data-old-cases hidden></section>
+  <section class="gc-list old-cases no-print" data-old-cases hidden></section>
   <div data-statistics-slot></div>
+  <noscript><p class="gc-card">Für das Foto-Protokoll muss JavaScript eingeschaltet sein.</p></noscript>
 </main>
 <footer>
     <div class="wrap footer-inner">

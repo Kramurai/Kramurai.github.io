@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Handyverkauf dokumentieren | Kramurai</title>
-  <meta name="description" content="Fotografiere Display, Rückseite, IMEI und das offene Paket, bevor du das Handy verschickst. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.">
-  <meta name="robots" content="noindex,follow">
+  <title>Handy verkaufen: Checkliste, Fotos als PDF, Antwort ans Portal | Kramurai</title>
+  <meta name="description" content="Handy an ein Ankaufportal verkaufen: was du vorher löschst, welche Fotos dir helfen und wie du antwortest, wenn das Portal weniger zahlen will.">
+  <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://kramurai.github.io/handy-trade-in-dokumentieren/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kramurai">
   <meta property="og:locale" content="de_DE">
-  <meta property="og:title" content="Handyverkauf dokumentieren | Kramurai">
-  <meta property="og:description" content="Fotografiere Display, Rückseite, IMEI und das offene Paket, bevor du das Handy verschickst. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.">
+  <meta property="og:title" content="Handy verkaufen: Checkliste, Fotos als PDF, Antwort ans Portal | Kramurai">
+  <meta property="og:description" content="Handy an ein Ankaufportal verkaufen: was du vorher löschst, welche Fotos dir helfen und wie du antwortest, wenn das Portal weniger zahlen will.">
   <meta property="og:url" content="https://kramurai.github.io/handy-trade-in-dokumentieren/">
   <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Handyverkauf dokumentieren | Kramurai">
-  <meta name="twitter:description" content="Fotografiere Display, Rückseite, IMEI und das offene Paket, bevor du das Handy verschickst. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.">
+  <meta name="twitter:title" content="Handy verkaufen: Checkliste, Fotos als PDF, Antwort ans Portal | Kramurai">
+  <meta name="twitter:description" content="Handy an ein Ankaufportal verkaufen: was du vorher löschst, welche Fotos dir helfen und wie du antwortest, wenn das Portal weniger zahlen will.">
   <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
   <meta name="twitter:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
   <link rel="stylesheet" href="/styles.css">
@@ -31,8 +31,12 @@
   <meta name="application-name" content="Kramurai">
   <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
   <script defer src="/assets/statistics.js?v=20261227-slot"></script>
-  <script defer src="/assets/old-cases.js?v=20261229-1"></script>
+  <script defer src="/foto-protokoll/app.js?v=20261229-1"></script>
+  <link rel="stylesheet" href="/foto-protokoll/foto.css?v=20261229-1">
+  <script defer src="angebot.js?v=20261229-1"></script>
+  <link rel="stylesheet" href="handy.css?v=20261229-1">
   <link rel="stylesheet" href="/assets/old-cases.css?v=20261229-1">
+  <script defer src="/assets/old-cases.js?v=20261229-1"></script>
 </head>
 <body class="gc-page">
 <header class="site-header">
@@ -49,15 +53,65 @@
   </header>
 
 <main class="wrap gc-wrap">
-  <h1>Handyverkauf dokumentieren</h1>
-  <section class="gc-card">
-    <h2>Das geht jetzt mit dem Foto-Protokoll</h2>
-    <p class="gc-lead">Fotografiere Display, Rückseite, IMEI und das offene Paket, bevor du das Handy verschickst. Das Foto-Protokoll setzt alles mit deinen Notizen in ein PDF.</p>
-    <a class="btn btn-primary btn-big" href="/foto-protokoll/">Foto-Protokoll öffnen</a>
-    <p class="gc-hint">Den früheren Helfer auf dieser Seite gibt es nicht mehr.</p>
+  <h1 class="no-print">Handy verkaufen</h1>
+  <section class="gc-list hv-steps no-print">
+    <h2>So gehst du vor</h2>
+    <ol class="gc-tips">
+      <li><strong>Fotos machen.</strong> Nimm dafür ein zweites Handy, solange deins noch läuft.</li>
+      <li><strong>Daten sichern.</strong> Kopple danach eine verbundene Smartwatch ab.</li>
+      <li><strong>Abmelden.</strong> iPhone: vom Apple Account abmelden. Android: das Google-Konto in den Einstellungen entfernen.</li>
+      <li><strong>Zurücksetzen.</strong> Alle Inhalte löschen, auch die eSIM. Nimm SIM-Karte und Speicherkarte heraus.</li>
+      <li><strong>Einpacken und abschicken.</strong> Fotografiere das offene Paket und den Einlieferungsbeleg.</li>
+    </ol>
+    <p>Bleibt dein Konto angemeldet, kann das Handy gesperrt sein. Der Käufer kann es dann nicht nutzen.</p>
   </section>
-  <section class="gc-list old-cases" data-old-cases hidden></section>
+  <form class="gc-card no-print" id="protokoll" data-liste="handy">
+    <h2>Zustand als PDF festhalten</h2>
+    <p class="gc-lead">Portale prüfen das Handy und bieten danach manchmal weniger. Mit Fotos vom Zustand kannst du widersprechen.</p>
+    <p class="gc-hint">Nichts wird hochgeladen oder gespeichert. Lass den Tab offen, bis das PDF fertig ist.</p>
+    <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Mach die Fotos am besten mit der Kamera-App. Dann behältst du die Originale und kannst das PDF später erstellen.</p><ul id="vorschlagsliste"></ul></div>
+    <div class="gc-actions"><label class="btn btn-secondary fp-add" for="fotos">Andere Fotos hinzufügen</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple></div>
+    <p class="gc-status" role="status" id="meldung"></p>
+    <ol class="fp-list" id="liste"></ol>
+    <h3 class="fp-sub">Angaben <span class="gc-opt">(freiwillig)</span></h3>
+    <div id="angaben"></div>
+    <div class="gc-field"><label for="notiz">Notizen</label><p class="gc-hint" id="notiz-h">Zum Beispiel Akkuzustand, Kratzer oder was mit im Paket liegt</p><textarea id="notiz" rows="4" aria-describedby="notiz-h"></textarea></div>
+    <button type="submit" class="btn btn-primary btn-big">Als PDF speichern</button>
+    <p class="gc-hint">Wähle im Druckfenster „Als PDF speichern“. Auf dem iPhone tippst du dort auf Teilen und sicherst die Datei.</p>
+  </form>
+  <article class="letter fp-doc" id="dokument" hidden></article>
+  <form class="gc-card no-print hv-form" id="angebot" novalidate>
+    <h2>Das Portal will weniger zahlen?</h2>
+    <p class="gc-lead">Du musst ein neues Angebot nicht annehmen. Hier entsteht die passende Antwort.</p>
+    <div class="gc-field"><label for="alt">Zuerst vereinbart, in Euro</label><input id="alt" inputmode="decimal" autocomplete="off" maxlength="10"></div>
+    <div class="gc-field"><label for="neu">Neues Angebot, in Euro</label><input id="neu" inputmode="decimal" autocomplete="off" maxlength="10"></div>
+    <div class="gc-field"><label for="ziel">Was möchtest du?</label><select id="ziel"><option value="fotos">Begründung und Fotos verlangen</option><option value="zurueck">Ablehnen und Handy zurückbekommen</option></select></div>
+    <div class="gc-field"><label for="handy">Handy <span class="gc-opt">(freiwillig)</span></label><input id="handy" autocomplete="off" maxlength="80"></div>
+    <div class="gc-field"><label for="auftrag">Auftragsnummer <span class="gc-opt">(freiwillig)</span></label><input id="auftrag" autocomplete="off" maxlength="60"></div>
+    <div class="gc-field"><label for="wer">Dein Name <span class="gc-opt">(freiwillig)</span></label><input id="wer" autocomplete="name" maxlength="80"></div>
+    <label class="gc-pick"><input type="checkbox" id="habfotos"><span>Ich habe Fotos vom Zustand vor dem Versand</span></label>
+    <div class="gc-actions"><button type="submit" class="btn btn-primary btn-big">Antwort erstellen</button></div>
+    <p class="gc-status" role="status" id="angebot-meldung"></p>
+    <div id="antwort" hidden>
+      <div class="gc-verdict wait" id="abzug"></div>
+      <div class="gc-field"><label for="antworttext">Deine Antwort</label><textarea id="antworttext" rows="14"></textarea></div>
+      <button type="button" class="btn btn-primary" id="antwort-kopieren">Antwort kopieren</button>
+    </div>
+  </form>
+  <section class="gc-list no-print">
+    <h2>Gut zu wissen</h2>
+    <ul class="gc-tips">
+      <li>Achte auf die Frist im neuen Angebot, oft 7 bis 30 Tage. Bei manchen Portalen gilt Schweigen laut AGB als Zustimmung.</li>
+      <li>Die Rücksendung ist bei vielen Portalen kostenlos, aber nicht bei allen. Lies das vor dem Einschicken nach.</li>
+      <li>Manche Portale entsorgen abgelehnte Geräte, wenn du dich nicht meldest.</li>
+      <li>Such dein Gerät vorher auf mehreren Portalen. Der Preis hängt oft vom angegebenen Zustand ab.</li>
+    </ul>
+    <p class="gc-links"><a href="/geld-zurueck-check/">Was steht dir noch zu? Zum Geld-zurück-Check</a></p>
+    <p class="gc-source">Allgemeine Informationen, keine Rechtsberatung. Geprüft am 29.12.2026. Quellen: <a href="https://www.verbraucherzentrale.de/wissen/digitale-welt/onlinehandel/refurbished-und-secondhand-gebrauchtes-online-kaufen-und-verkaufen-79356" rel="noopener">Verbraucherzentrale</a>, <a href="https://www.teltarif.de/handy/ankaufportale.html" rel="noopener">teltarif</a>, <a href="https://support.apple.com/de-de/109511" rel="noopener">Apple</a>, <a href="https://support.google.com/nexus/answer/6172890?hl=de" rel="noopener">Google</a></p>
+  </section>
+  <section class="gc-list old-cases no-print" data-old-cases hidden></section>
   <div data-statistics-slot></div>
+  <noscript><p class="gc-card">Für das Foto-Protokoll muss JavaScript eingeschaltet sein.</p></noscript>
 </main>
 <footer>
     <div class="wrap footer-inner">

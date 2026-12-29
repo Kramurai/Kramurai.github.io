@@ -4,12 +4,14 @@ Voraussetzung: Node.js, Playwright und Chromium. `CHROMIUM_EXECUTABLE` und `PLAY
 
 ```bash
 node tools/check_refund_check.cjs
-node tools/check_battery.cjs
+node tools/check_battery_and_lists.cjs
 node tools/check_page_accessibility.cjs
+node tools/check_repair.cjs
 node tools/check_statistics.cjs
 ```
 
-- `check_battery.cjs`: Batterie-Vordruck, Nachricht, Zwei-Wochen-Frist. Dazu die Hinweisseiten der entfernten Helfer und das Sichern und Löschen alter Vorgänge.
+- `check_battery_and_lists.cjs`: Batterie-Vordruck, Fotolisten, Handyverkauf mit Antwort ans Portal sowie das Sichern und Löschen alter Vorgänge.
+- `check_repair.cjs`: der Reparatur-Helfer mit gespeicherten Vorgängen.
 - `check_page_accessibility.cjs`: Beschriftungen, Bildtexte und Seitenangaben aller Seiten.
 - `check_statistics.cjs`: Statistik nur nach Zustimmung, keine Eingaben in der Übertragung.
 

@@ -12,12 +12,15 @@ Kostenlose Helfer für den Alltag, vor allem zur Frage „Was steht dir noch zu?
 | --- | --- |
 | Geld-zurück-Check mit 14 Themen | [geld-zurueck-check](geld-zurueck-check/index.html) |
 | Nebenkosten, Kaution, Internetausfall, Zuzahlung, Verhinderungspflege | eigene Ordner, gemeinsames Programm `geld-zurueck-check/app.js` |
-| Foto-Protokoll | [foto-protokoll](foto-protokoll/index.html) |
+| Foto-Protokoll mit Fotolisten | [foto-protokoll](foto-protokoll/index.html) |
+| Handy verkaufen | [handy-trade-in-dokumentieren](handy-trade-in-dokumentieren/index.html) |
+| Router, Retoure, Autoverkauf | eigene Ordner, gemeinsames Programm `foto-protokoll/app.js` |
 | Batterie-Entsorgungsnachweis | [entsorgungsnachweis-starterbatterie](entsorgungsnachweis-starterbatterie/index.html) |
+| Reparatur dokumentieren (alter Aufbau, bleibt bis zum Helfer „Gerät defekt“) | [reparatur-dokumentieren](reparatur-dokumentieren/index.html) |
 
-## Entfernte Helfer (29. Dezember 2026)
+## Umbau der alten Helfer (29. Dezember 2026)
 
-Reparatur, Router, Handyverkauf, Autoverkauf und Retoure wurden durch das Foto-Protokoll ersetzt. Ihre Adressen zeigen einen Hinweis, weil ältere Videos und Pins dorthin verlinken. `assets/old-cases.js` findet Vorgänge, die noch im Browser eines Besuchers liegen, sichert sie als lesbare HTML-Datei oder löscht sie. JSON-Sicherungen der alten Helfer lassen sich nicht mehr einlesen. Der letzte Stand mit den alten Helfern ist der Commit `abdd8a0`.
+Handyverkauf, Router, Retoure und Autoverkauf haben unter ihren bisherigen Adressen neue, kurze Seiten. Videos und Pins führen deshalb weiter zum passenden Thema. `assets/old-cases.js` findet Vorgänge, die noch aus den alten Helfern im Browser liegen, sichert sie als lesbare HTML-Datei oder löscht sie. JSON-Sicherungen dieser Helfer lassen sich nicht mehr einlesen. Der letzte Stand der alten Helfer ist der Commit `abdd8a0`. Der Reparatur-Helfer nutzt weiter `assets/case-backup.js` und `assets/case-session.js`.
 
 ## Batterie-Vordruck
 

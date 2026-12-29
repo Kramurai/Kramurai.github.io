@@ -1,6 +1,6 @@
 # Regeln für Helfer und Druckausgaben
 
-Stand: 29. Dezember 2026. Ersetzt die Fassung vom 19. Oktober 2026, die für die entfernten Helfer mit gespeicherten Vorgängen galt.
+Stand: 29. Dezember 2026. Ersetzt die Fassung vom 19. Oktober 2026, die für die früheren Helfer mit gespeicherten Vorgängen galt.
 
 - Ein Helfer löst genau ein Problem, für das es Nachfrage gibt, und liefert ein Ergebnis: Betrag, Frist, Brief oder Vordruck. Nachfrage vor dem Bau prüfen.
 - Nur nötige Fragen stellen. Freiwillige Felder kennzeichnen.

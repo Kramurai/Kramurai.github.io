@@ -4,7 +4,7 @@
   const box = document.querySelector('[data-old-cases]');
   if (!box) return;
   const HELPERS = {
-    'kramurai-repair-v1': 'Reparatur', 'kramurai-router-return-v1': 'Router oder Mietgerät', 'kramurai-tradein-v1': 'Handyverkauf',
+    'kramurai-router-return-v1': 'Router oder Mietgerät', 'kramurai-tradein-v1': 'Handyverkauf',
     'kramurai-car-sale-v1': 'Autoverkauf', 'kramurai-return-v1': 'Retoure', 'kramurai-battery-v1': 'Starterbatterie'
   };
   const LABELS = {

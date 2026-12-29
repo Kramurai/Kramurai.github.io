@@ -32,6 +32,7 @@
   .home-main{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   .home-card-main{grid-column:1/-1}
   .home-old{margin-top:16px}
+  .home-more.home-lists{margin-top:18px}
   .home-card{display:flex;flex-direction:column;background:#fff;border:2px solid #527765;border-top:4px solid #b8462e;border-radius:18px;padding:24px;box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
   .home-card:hover{border-color:#1b6258}
   .home-card h3{font-size:1.45rem;line-height:1.2;margin:0 0 8px}
@@ -181,7 +182,7 @@
         </a>
         <a class="home-card" href="/verhinderungspflege-abrechnen/">
           <h3>Vertretung in der Pflege</h3>
-          <p>Kosten aus 2025 bis 31.12.2026 abrechnen, bis zu 3.539 €. Mit fertigem Antrag.</p>
+          <p id="pflege-text">Kosten für die Vertretung abrechnen, bis zu 3.539 € im Jahr. Mit fertigem Antrag.</p>
           <span class="card-link">Antrag erstellen →</span>
         </a>
         <a class="home-card" href="/zuzahlungsbefreiung-rechner/">
@@ -214,11 +215,24 @@
           <h2>Wenn du denkst: „Dafür müsste es doch ein Formular geben.“</h2>
         </div>
       </div>
-      <a class="home-card" href="/foto-protokoll/">
-        <h3>Foto-Protokoll</h3>
-        <p>Fotos und Notizen in einem PDF, zum Beispiel für Retoure, Reparatur, Mietwagen, Verkauf oder Wohnungsübergabe.</p>
-        <span class="card-link">Protokoll anlegen →</span>
-      </a>
+      <div class="home-main">
+        <a class="home-card" href="/handy-trade-in-dokumentieren/">
+          <h3>Handy verkaufen</h3>
+          <p>Was du vorher löschst, welche Fotos helfen und was du antwortest, wenn das Portal weniger zahlen will.</p>
+          <span class="card-link">Verkauf vorbereiten →</span>
+        </a>
+        <a class="home-card" href="/foto-protokoll/">
+          <h3>Foto-Protokoll</h3>
+          <p>Fotos und Notizen in einem PDF, zum Beispiel für Mietwagen oder Wohnungsübergabe. Mit Fotolisten.</p>
+          <span class="card-link">Protokoll anlegen →</span>
+        </a>
+      </div>
+      <ul class="home-more home-lists">
+        <li><a href="/router-zurueckgeben/">Router zurückschicken</a></li>
+        <li><a href="/retoure-dokumentieren/">Retoure dokumentieren</a></li>
+        <li><a href="/autoverkauf-dokumentieren/">Auto privat verkaufen</a></li>
+        <li><a href="/reparatur-dokumentieren/">Gerät zur Reparatur geben</a></li>
+      </ul>
       <div class="old-cases home-old" data-old-cases hidden></div>
     </section>
 
@@ -261,6 +275,9 @@
         </div>
       </div>
     </section>
+    <script>
+    if (new Date() < new Date(2027, 0, 1)) document.getElementById('pflege-text').textContent = 'Kosten aus 2025 bis 31.12.2026 abrechnen, bis zu 3.539 €. Mit fertigem Antrag.';
+  </script>
   </main>
 
   <footer>
