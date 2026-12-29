@@ -19,6 +19,20 @@
   const LAW = 'https://www.gesetze-im-internet.de/';
   const topics = [
     {
+      id: 'pflege', yearEnd: true,
+      title: 'Vertretung in der Pflege abrechnen', gain: 'Bis zu 3.539 € pro Jahr',
+      deadline: `Vertretungen aus ${Y - 1}: 31.12.${Y}`,
+      steps: [
+        'Wer einen Angehörigen ab Pflegegrad 2 zu Hause pflegt und sich vertreten lässt, bekommt die Kosten erstattet. Das gilt bei Urlaub und Krankheit, aber auch für einzelne Stunden.',
+        `Antrag und Belege für ${Y - 1} müssen spätestens am 31.12.${Y} bei der Pflegekasse sein. Der Poststempel reicht nicht.`,
+        'Einen Antrag vorher brauchtest du nicht. Trag die Eckdaten ein, dann bekommst du den fertigen Antrag.'
+      ],
+      letter: 'pflege',
+      note: 'Springen nahe Angehörige oder Mitbewohner ein, gilt eine niedrigere Grenze. Der Rechner berücksichtigt das.',
+      source: ['§ 39 SGB XI', LAW + 'sgb_11/__39.html'], source2: ['Bundesgesundheitsministerium', 'https://www.bundesgesundheitsministerium.de/verhinderungspflege'],
+      ics: `Antrag Verhinderungspflege ${Y - 1} muss bei der Pflegekasse sein`
+    },
+    {
       id: 'gutschein', yearEnd: true,
       title: 'Gutschein einlösen', gain: 'Wert des Gutscheins',
       deadline: `Gutscheine aus ${Y - 3}: 31.12.${Y}`,
@@ -216,7 +230,7 @@
       t.linksNote && el('p', { class: 'gc-hint' }, t.linksNote),
       t.note && el('p', { class: 'gc-note' }, t.note),
       el('div', { class: 'gc-actions' },
-        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : 'Brief erstellen'),
+        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'pflege' ? 'Betrag schätzen und Antrag erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : 'Brief erstellen'),
         t.helper && el('a', { class: 'btn btn-primary', href: t.helper[1] }, t.helper[0]),
         t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender'),
         t.remind && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, t.remind.label)),
@@ -437,8 +451,8 @@
     check(v) {
       const c = copay(v), y = c.year;
       const rows = v.sozial === 'ja' ? [[`Regelsatz für ein Jahr`, euro(c.base)]] : [['Bruttoeinnahmen', euro(c.base)], c.minusP && ['Freibetrag Partner', '− ' + euro(c.minusP)], c.minusK && [c.kids === 1 ? 'Freibetrag für 1 Kind' : `Freibetrag für ${c.kids} Kinder`, '− ' + euro(c.minusK)], (c.minusP || c.minusK) && ['Bleibt', euro0(c.rest)]].filter(Boolean);
-      rows.push([`Deine Grenze (${c.pct} %)`, euro0(c.limit)]);
-      if (c.paid) rows.push(['Gezahlt', euro(c.paid)]);
+      rows.push([`Deine Grenze (${c.pct} %)`, euro0(c.limit), true]);
+      if (c.paid) rows.push(['Gezahlt', euro(c.paid), true]);
       const own = 'Verbindlich rechnet deine Krankenkasse.';
       if (!c.limit) return { kind: 'info', rows, text: `Nach den Freibeträgen bleibt rechnerisch nichts übrig. Frag deine Krankenkasse nach der Befreiung für ${y}. ${own}` };
       if (c.paid && c.back > 0) return { kind: 'ok', rows, text: y > Y ? `Deine Grenze für ${y} liegt bei ${euro(c.limit)}. Mit ${euro(c.paid)} wärst du ${euro(c.back)} darüber. Stell den Antrag, sobald du die Grenze erreicht hast.` : `Du hast ${euro(c.back)} mehr gezahlt als nötig. Dieses Geld kannst du dir für ${y} zurückholen. ${own}`, stop: y > Y };
@@ -455,6 +469,53 @@
     }
   };
 
+  // § 39 SGB XI. Ab 2027 gelten neue Beträge, deshalb endet die Auswahl vorerst mit 2026.
+  const CARE = { total: 3539, pay: { 2: 347, 3: 599, 4: 800, 5: 990 } };
+  const careYears = [Y - 1, Y].filter(y => y >= 2025 && y <= 2026);
+  const round2 = n => Math.round(n * 100) / 100;
+  function care(v) {
+    const cost = num(v.kosten), extra = v.wer === 'nah' ? num(v.extra) : 0, used = num(v.schon), cap = v.wer === 'nah' ? 2 * CARE.pay[v.grad] : CARE.total;
+    const room = Math.max(0, round2(CARE.total - used));
+    return { cost, extra, used, cap, room, back: Math.min(room, round2(Math.min(cost, cap) + extra)), end: new Date(Number(v.jahr) + 1, 11, 31) };
+  }
+  letters.pflege = {
+    title: 'Vertretung in der Pflege abrechnen', rest: 'Für den Antrag', view: 'Antrag ansehen', done: 'Dein Antrag ist fertig',
+    init: { jahr: String(careYears[0]), grad: '2', wer: 'fremd' },
+    get send() { return `Unterschreiben und die Belege beilegen. Am sichersten ist das Online-Portal oder die App der Pflegekasse, ein Fax mit Sendebericht oder die persönliche Abgabe. Lass dir den Eingang bestätigen.${daysLeft <= 7 ? ' Ein Brief kommt vor Silvester vielleicht nicht mehr rechtzeitig an.' : ''}`; },
+    fields: [
+      { id: 'jahr', label: 'Wann war die Vertretung?', select: careYears.map(y => [String(y), String(y)]) },
+      { id: 'grad', label: 'Pflegegrad in dieser Zeit', select: [['1', 'Pflegegrad 1'], ['2', 'Pflegegrad 2'], ['3', 'Pflegegrad 3'], ['4', 'Pflegegrad 4'], ['5', 'Pflegegrad 5']] },
+      { id: 'wer', label: 'Wer ist eingesprungen?', select: [['fremd', 'Jemand anderes oder ein Pflegedienst'], ['nah', 'Nahe Angehörige oder jemand aus dem Haushalt']], hint: 'Nahe Angehörige sind Eltern, Kinder, Großeltern, Enkel und Geschwister, auch angeheiratet. Alle anderen Verwandten, Freunde und Nachbarn zählen als „jemand anderes“.' },
+      { id: 'kosten', label: 'Bezahlt für die Vertretung in Euro', num: true, basic: true, hint: 'Nur was wirklich gezahlt wurde und sich belegen lässt, zum Beispiel mit Quittung oder Überweisung.' },
+      { id: 'extra', label: 'Fahrtkosten und Verdienstausfall in Euro', num: true, optional: true, basic: true, hint: 'Nur was die Vertretung nachweisen kann.', when: v => v.wer === 'nah' },
+      { id: 'schon', label: 'Von der Pflegekasse in dem Jahr schon erstattet in Euro', num: true, optional: true, basic: true, hint: 'Für Verhinderungs- und Kurzzeitpflege zusammen.' },
+      { id: 'name', label: 'Name der pflegebedürftigen Person' },
+      { id: 'adresse', label: 'Anschrift der pflegebedürftigen Person', area: true, hint: 'Straße und Hausnummer, PLZ und Ort' },
+      { id: 'an', label: 'Name und Anschrift der Pflegekasse', area: true, hint: 'Sie gehört zur Krankenkasse der pflegebedürftigen Person.' },
+      { id: 'nummer', label: 'Versichertennummer', optional: true },
+      { id: 'pflegt', label: 'Wer pflegt sonst?', hint: 'Vor- und Nachname' },
+      { id: 'grund', label: 'Warum war diese Person verhindert?', hint: 'Zum Beispiel Urlaub, Krankheit oder eigener Arzttermin.' },
+      { id: 'ersatz', label: 'Name und Anschrift der Vertretung', area: true },
+      { id: 'zeiten', label: 'Wann genau?', area: true, hint: 'Alle Tage oder Zeiträume. Bei einzelnen Stunden auch die Uhrzeiten.' },
+      { id: 'iban', label: 'IBAN für die Erstattung', optional: true }],
+    check(v) {
+      if (v.grad === '1') return { kind: 'stop', text: 'Verhinderungspflege gibt es erst ab Pflegegrad 2.' };
+      const c = care(v), n = Math.round((c.end - today) / 864e5);
+      if (!c.back) return { kind: 'stop', text: `Der Höchstbetrag von ${euro(CARE.total)} für ${v.jahr} ist schon ausgeschöpft.` };
+      const rows = [['Bezahlt', euro(c.cost)], v.wer === 'nah' && ['Grenze bei nahen Angehörigen', euro(c.cap)], c.extra && ['Fahrtkosten, Verdienstausfall', '+ ' + euro(c.extra)], c.used && ['Noch frei vom Jahresbetrag', euro(c.room)], ['Voraussichtlich zurück', euro(c.back), true]].filter(Boolean);
+      return { kind: n <= 31 ? 'wait' : 'ok', rows, text: `Du kannst voraussichtlich ${euro(c.back)} zurückbekommen. Antrag und Belege müssen spätestens am ${de(c.end)} bei der Pflegekasse sein${n === 0 ? ', das ist heute' : n <= 31 ? `, das ist in ${n === 1 ? 'einem Tag' : `${n} Tagen`}` : ''}. Verbindlich rechnet die Pflegekasse.${v.jahr === '2025' ? ' Für Einsätze vor dem 1. Juli 2025 galten strengere Regeln und niedrigere Grenzen.' : ''}` };
+    },
+    subject: v => `Antrag auf Erstattung der Verhinderungspflege ${v.jahr}` + (v.nummer ? `, Versichertennummer ${v.nummer}` : ''),
+    text: v => {
+      const c = care(v), one = x => x.trim().replace(/\s*\n\s*/g, ', ');
+      return [`hiermit beantrage ich die Erstattung der Kosten für Verhinderungspflege nach § 39 SGB XI für das Jahr ${v.jahr}. Ich hatte in dieser Zeit Pflegegrad ${v.grad}.`,
+        `Normalerweise pflegt mich zu Hause: ${one(v.pflegt)}.\nGrund der Verhinderung: ${one(v.grund)}.\nVertretung: ${one(v.ersatz)}.\nZeiten: ${one(v.zeiten)}.`.replace(/\.\./g, '.'),
+        v.wer === 'nah' ? 'Die Vertretung ist bis zum zweiten Grad mit mir verwandt oder verschwägert oder lebt in meinem Haushalt.' : 'Die Vertretung ist nicht bis zum zweiten Grad mit mir verwandt oder verschwägert und lebt nicht in meinem Haushalt.',
+        `Für die Vertretung sind Kosten von ${euro(c.cost)} entstanden${c.extra ? `, dazu Fahrtkosten und Verdienstausfall von ${euro(c.extra)}` : ''}. Die Nachweise füge ich bei. Bitte erstatten Sie mir den Betrag bis zur gesetzlichen Höchstgrenze ${iban(v.iban)}.`,
+        'Bitte bestätigen Sie mir den Eingang dieses Antrags mit Datum. Falls Unterlagen fehlen, teilen Sie mir das bitte umgehend mit.'];
+    }
+  };
+
   const draft = {};
   function letter(kind, quiet) {
     const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse, ...L.init });
@@ -462,8 +523,8 @@
       el('h2', {}, L.title), el('p', { class: 'gc-hint' }, 'Deine Angaben bleiben in diesem Tab und werden nicht gespeichert.'));
     const rows = {}, isBasic = f => f.date || f.select || f.basic;
     // Erst das Ergebnis, dann die Angaben für den Brief.
-    const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, L.message ? 'Für die Nachricht' : 'Für den Brief'));
-    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen' }[kind] || 'Weiter';
+    const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, L.message ? 'Für die Nachricht' : L.rest || 'Für den Brief'));
+    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen', pflege: 'Betrag schätzen' }[kind] || 'Weiter';
     const go = el('button', { type: 'submit', class: 'btn btn-primary' }, firstLabel);
     L.fields.forEach(f => {
       const id = `f-${f.id}`;
@@ -480,7 +541,7 @@
     const active = f => !f.when || f.when(v);
     const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); });
     toggle();
-    const unlock = on => { rest.hidden = !on; go.textContent = on ? (L.message ? 'Nachricht ansehen' : 'Brief ansehen') : firstLabel; };
+    const unlock = on => { rest.hidden = !on; go.textContent = on ? (L.message ? 'Nachricht ansehen' : L.view || 'Brief ansehen') : firstLabel; };
     form.append(el('div', { id: 'verdict', role: 'status' }), rest, el('div', { class: 'gc-actions' }, go, !tool && el('button', { type: 'button', class: 'btn btn-secondary', onclick: results }, 'Zurück zum Ergebnis')));
     if (v.an) unlock(true); // „Ändern“ aus dem fertigen Brief
     form.addEventListener('submit', ev => {
@@ -503,7 +564,7 @@
       if (first) { box.replaceChildren(); unlock(false); first.focus(); return; }
       const res = L.check(v);
       const halt = res.stop || res.kind === 'stop' || res.kind === 'info';
-      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', {}, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text)].filter(Boolean));
+      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', { class: x[2] && 'strong' }, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text)].filter(Boolean));
       unlock(!halt);
       if (halt || !ready) { box.scrollIntoView({ block: 'center' }); return; }
       validate(L.fields);
@@ -520,9 +581,9 @@
     const full = L.message ? [`Betreff: ${subject}`, '', paras.join('\n\n'), v.name].join('\n') : [v.name, v.adresse, '', v.an, '', de(today), '', subject, '', paras.join('\n\n'), '', v.name].join('\n');
     const lines = t => t.split('\n').flatMap((x, i) => i ? [el('br'), x] : [x]);
     show(el('div', {},
-      el('div', { class: 'gc-card no-print' }, el('h2', {}, L.message ? 'Deine Nachricht ist fertig' : 'Dein Brief ist fertig'),
+      el('div', { class: 'gc-card no-print' }, el('h2', {}, L.message ? 'Deine Nachricht ist fertig' : L.done || 'Dein Brief ist fertig'),
         el('p', { class: `gc-verdict ${res.kind}` }, res.text),
-        el('p', { class: 'gc-hint' }, L.message ? 'Lies sie durch und schick sie per E-Mail oder über das Kontaktformular des Händlers. Bewahre die Antwort auf.' : 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
+        el('p', { class: 'gc-hint' }, L.message ? 'Lies sie durch und schick sie per E-Mail oder über das Kontaktformular des Händlers. Bewahre die Antwort auf.' : L.send || 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
         el('div', { class: 'gc-actions' }, L.message ? el('button', { type: 'button', class: 'btn btn-primary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren') : el('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Drucken oder als PDF speichern'),
           L.message ? el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => window.print() }, 'Drucken') : el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren'),
           el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => letter(kind) }, 'Ändern'),
@@ -531,7 +592,7 @@
       el('article', { class: 'letter', 'aria-label': 'Brief' },
         el('p', { class: 'l-from' }, ...lines([v.name, v.adresse].filter(Boolean).join('\n'))), el('p', { class: 'l-to' }, ...lines(v.an)),
         el('p', { class: 'l-date' }, de(today)), el('p', { class: 'l-subject' }, subject),
-        ...paras.map(p => el('p', {}, p)), el('p', { class: 'l-sign' }, v.name))
+        ...paras.map(p => el('p', {}, ...lines(p))), el('p', { class: 'l-sign' }, v.name))
     ));
   }
 
@@ -555,7 +616,7 @@
   if (banner && daysLeft <= 31) {
     banner.hidden = false;
     banner.append(el('strong', {}, daysLeft === 0 ? 'Heute ist der letzte Tag: ' : daysLeft === 1 ? 'Nur noch 1 Tag: ' : `Nur noch ${daysLeft} Tage: `),
-      `Am 31.12.${Y} enden Fristen für Gutscheine und Flüge aus ${Y - 3} und für die freiwillige Steuererklärung ${Y - 4}.`);
+      `Am 31.12.${Y} enden Fristen für Gutscheine und Flüge aus ${Y - 3} und für die freiwillige Steuererklärung ${Y - 4}. Auch die Vertretung in der Pflege aus ${Y - 1} muss bis dahin abgerechnet sein.`);
   }
   window.addEventListener('beforeunload', e => { if (Object.values(draft).some(d => d && d.an)) e.preventDefault(); });
 })();
