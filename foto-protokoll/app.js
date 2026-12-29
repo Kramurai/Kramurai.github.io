@@ -39,7 +39,8 @@
   let active = LISTS[fixed] || null;
   let busy = false;
   // Vorab laden, damit das Logo beim Öffnen des Druckfensters schon da ist.
-  const logo = new Image(); logo.src = '/assets/brand/kramurai-logo-claim-light-background.svg'; logo.alt = 'Kramurai';
+  const raven = new Image(), word = new Image(); raven.alt = ''; word.alt = 'Kramurai';
+  raven.src = '/assets/brand/kramurai-raven-light-background.svg'; word.src = '/assets/brand/kramurai-wordmark-light-background.svg';
   const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const say = t => { $('meldung').textContent = t; };
   const pad = n => String(n).padStart(2, '0');
@@ -213,7 +214,9 @@
     photos.forEach((p, i) => { const f = make('figure', p.img.naturalHeight > p.img.naturalWidth * 1.1 ? 'hoch' : ''); p.img.alt = p.text || `Foto ${i + 1}`; f.append(p.img, make('figcaption', '', `${i + 1}. ${p.text.trim() || 'Ohne Beschreibung'}`)); grid.append(f); });
     const head = make('div', 'fp-head'), checks = done(), part = (name, ...content) => { const n = make('section'); n.append(make('h3', '', name), ...content); return n; };
     const ticks = make('ul', 'fp-ticks'); ticks.append(...checks.map(t => make('li', '', t)));
-    head.append(logo, make('p', '', `Erstellt am ${stamp(new Date())}`));
+    // Der Claim ist eigener Text. Im fertigen Logo wäre er auf A4 zu klein.
+    const brand = make('div', 'fp-brand'), name = make('div'); name.append(word, make('span', '', 'Einfach. Nützlich. Kostenlos.')); brand.append(raven, name);
+    head.append(brand, make('p', '', `Erstellt am ${stamp(new Date())}`));
     doc.replaceChildren(head, make('h2', '', title), ...(active && active.title !== title ? [make('p', 'fp-under', active.title)] : active ? [make('p', 'fp-under', active.sub)] : []),
       make('p', 'fp-foot', 'Eigene Angaben und Fotos, von Kramurai nicht geprüft. Das Datum oben nennt die Erstellung des Protokolls, nicht den Zeitpunkt der Aufnahmen.' + (active && active.note ? ` ${active.note}` : '')),
       ...facts().map(([name, rows]) => part(name, sheet(rows))), ...(checks.length ? [part(active.checks[0], ticks)] : []),
