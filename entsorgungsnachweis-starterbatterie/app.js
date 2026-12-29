@@ -20,13 +20,13 @@
       const [y, m, d] = $('datum').value.split('-').map(Number); date = new Date(y, m - 1, d);
       if (date > new Date()) return fail('datum', 'Das Datum liegt in der Zukunft. Trage den Tag der Abgabe ein.');
     } else if ($('datum').validity.badInput) return fail('datum', 'Das Datum ist nicht vollständig.');
-    return { name: val('name'), count, shop: val('haendler'), order: val('bestellung'), date };
+    return { name: val('name'), address: val('anschrift'), count, shop: val('haendler'), order: val('bestellung'), date };
   }
 
   // Ohne Angaben entsteht der leere Vordruck. tools/build_battery_form.cjs macht daraus das PDF zum Herunterladen.
   function build(f) {
     const table = make('table'), body = make('tbody');
-    [['Name', f.name], ['Anschrift', '', 'hoch'], ['Anzahl der Starterbatterien', f.count ? String(f.count) : ''], ['Onlinehändler und Bestellnummer', [f.shop, f.order].filter(Boolean).join(', ')],
+    [['Name', f.name], ['Anschrift', f.address, 'hoch'], ['Anzahl der Starterbatterien', f.count ? String(f.count) : ''], ['Onlinehändler und Bestellnummer', [f.shop, f.order].filter(Boolean).join(', ')],
       ['Tag der Rückgabe', f.date ? german(f.date) : ''], ['Annahmestelle mit Anschrift', '', 'hoch']].forEach(([label, value, cls]) => {
       const tr = make('tr', cls), th = make('th', '', label); th.scope = 'row'; tr.append(th, make('td', '', value)); body.append(tr);
     });

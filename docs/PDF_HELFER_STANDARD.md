@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026. Ersetzt die Fassung vom 19. Oktober 2026, die für die
 
 - Ein Helfer löst genau ein Problem, für das es Nachfrage gibt, und liefert ein Ergebnis: Betrag, Frist, Brief oder Vordruck. Nachfrage vor dem Bau prüfen.
 - Nur nötige Fragen stellen. Freiwillige Felder kennzeichnen.
-- Angaben und Fotos nur im geöffneten Tab halten. Kein Speichern, kein Hochladen, keine Eingaben in Links oder Statistik.
+- Angaben und Fotos im geöffneten Tab halten. Kein Hochladen, keine Eingaben in Links oder Statistik. Speichern nur als Entwurf im Browser, wenn der Nutzer es ankreuzt, mit Löschknopf und Ablauf nach 90 Tagen.
 - Fristen und Beträge aus Gesetz oder Behörde belegen, Quelle und Prüfdatum nennen, zu jedem Jahreswechsel neu prüfen.
 - Keine sicheren Zusagen, wo die Rechtslage offen ist. Allgemeine Informationen, keine Rechtsberatung.
 - `window.print()` direkt aus dem Fingertipp aufrufen. Druck auf A4 ohne Bedienelemente. Vordrucke und Briefe ohne Logo, Foto-Protokolle mit kleinem Logo oben.

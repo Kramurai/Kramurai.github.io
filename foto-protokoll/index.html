@@ -13,15 +13,15 @@
   <meta property="og:title" content="Foto-Protokoll: Fotos mit Notizen als PDF | Kramurai">
   <meta property="og:description" content="Fotos mit kurzen Notizen zu einem PDF machen, zum Beispiel für Retoure, Reparatur, Mietwagen oder Wohnungsübergabe. Kostenlos, ohne Anmeldung und ohne Hochladen.">
   <meta property="og:url" content="https://kramurai.github.io/foto-protokoll/">
-  <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
+  <meta property="og:image" content="https://kramurai.github.io/assets/social/foto-protokoll-20261229.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
+  <meta property="og:image:alt" content="Kramurai Foto-Protokoll">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Foto-Protokoll: Fotos mit Notizen als PDF | Kramurai">
   <meta name="twitter:description" content="Fotos mit kurzen Notizen zu einem PDF machen, zum Beispiel für Retoure, Reparatur, Mietwagen oder Wohnungsübergabe. Kostenlos, ohne Anmeldung und ohne Hochladen.">
-  <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
-  <meta name="twitter:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
+  <meta name="twitter:image" content="https://kramurai.github.io/assets/social/foto-protokoll-20261229.jpg">
+  <meta name="twitter:image:alt" content="Kramurai Foto-Protokoll">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/register-theme.css?v=20261010-claim-v1">
   <link rel="stylesheet" href="/geld-zurueck-check/check.css?v=20261229-2">
@@ -31,8 +31,8 @@
   <meta name="application-name" content="Kramurai">
   <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
   <script defer src="/assets/statistics.js?v=20261227-slot"></script>
-  <script defer src="app.js?v=20261229-2"></script>
-  <link rel="stylesheet" href="foto.css?v=20261229-2">
+  <script defer src="app.js?v=20261229-3"></script>
+  <link rel="stylesheet" href="foto.css?v=20261229-3">
 </head>
 <body class="gc-page">
 <header class="site-header">
@@ -52,7 +52,11 @@
   <h1 class="no-print">Foto-Protokoll</h1>
   <form class="gc-card no-print" id="protokoll">
     <h2>Fotos mit Notizen als PDF</h2>
-    <p class="gc-hint">Nichts wird hochgeladen oder gespeichert. Lass den Tab offen, bis das PDF fertig ist.</p>
+    <p class="gc-hint"><a href="/foto-protokoll/beispiel.pdf">Beispiel-PDF ansehen</a></p>
+    <div class="fp-keep"><label class="gc-pick" for="merken"><input type="checkbox" id="merken" aria-describedby="merken-h"><span>Entwurf auf diesem Gerät merken</span></label>
+      <p class="gc-hint" id="merken-h">Damit kannst du später weitermachen. Der Entwurf bleibt 90 Tage in diesem Browser. Ohne Haken wird nichts gespeichert. Hochgeladen wird nie etwas.</p>
+      <p class="fp-keep-status" role="status" id="merken-status"></p>
+      <button type="button" class="linkish" id="entwurf-neu" hidden>Entwurf löschen und neu anfangen</button></div>
     <div class="gc-field"><label for="anlass">Wofür brauchst du es?</label><select id="anlass"><option value="">Etwas anderes</option></select></div>
     <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Willst du die Originale behalten? Dann mach die Fotos zuerst mit der Kamera-App und wähl sie hier aus.</p><ul id="vorschlagsliste"></ul></div>
     <div class="fp-two fp-other"><input class="fp-file" type="file" id="kamera" accept="image/*" capture="environment" aria-label="Foto aufnehmen"><label class="btn btn-secondary fp-cam" for="kamera">Fotografieren</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple aria-label="Fotos auswählen"><label class="btn btn-secondary" for="fotos">Fotos auswählen</label></div>

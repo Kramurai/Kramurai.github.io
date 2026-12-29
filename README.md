@@ -22,6 +22,10 @@ Kostenlose Helfer für den Alltag, vor allem zur Frage „Was steht dir noch zu?
 
 Handyverkauf, Router, Retoure und Autoverkauf haben unter ihren bisherigen Adressen neue, kurze Seiten. Videos und Pins führen deshalb weiter zum passenden Thema. `assets/old-cases.js` findet Vorgänge, die noch aus den alten Helfern im Browser liegen, sichert sie als lesbare HTML-Datei oder löscht sie. JSON-Sicherungen dieser Helfer lassen sich nicht mehr einlesen. Der letzte Stand der alten Helfer ist der Commit `abdd8a0`. Der Reparatur-Helfer nutzt weiter `assets/case-backup.js` und `assets/case-session.js`.
 
+## Beispiel-PDF und Vorschaubilder
+
+`node tools/build_examples.cjs` erzeugt `foto-protokoll/beispiel.pdf` und die Bilder für geteilte Links in `assets/social/`. Nach Änderungen am PDF-Aufbau neu ausführen.
+
 ## Batterie-Vordruck
 
 `node tools/build_battery_form.cjs` erzeugt `assets/batterie-entsorgungsnachweis-vordruck.pdf` aus der Seite selbst. Nach jeder Änderung am Vordruck neu ausführen. Die PDF-Versionen 1.0, 1.4 und 1.5 bleiben unter ihren Adressen erreichbar.
