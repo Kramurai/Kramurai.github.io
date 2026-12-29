@@ -1,0 +1,12 @@
+.bn-form{margin-top:22px}
+.bn-doc h2{font-size:18pt;margin:0 0 2px;color:#111}
+.bn-doc table{width:100%;border-collapse:collapse;margin:16px 0 20px;table-layout:fixed}
+.bn-doc th,.bn-doc td{border:1px solid #555;padding:7px 9px;text-align:left;vertical-align:top;font-size:11pt;overflow-wrap:anywhere}
+.bn-doc th{width:38%;font-weight:700;background:#f3f3f3}
+.bn-doc td{height:14mm}
+.bn-doc .hoch td{height:23mm}
+.bn-doc .bn-sign{display:grid;grid-template-columns:1fr 1.35fr;gap:10mm;margin:8mm 0 7mm}
+.bn-doc .bn-sign div{border-top:1px solid #111;margin-top:26mm;padding-top:4px;font-size:10pt}
+.bn-doc .bn-foot{font-size:9pt;color:#444;margin:0}
+@media print{.bn-doc[hidden]{display:block!important}.bn-doc th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.bn-title{font-size:clamp(1.75rem,8vw,2.9rem)!important}
