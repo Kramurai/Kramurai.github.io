@@ -43,5 +43,15 @@
 .fp-facts th,.fp-facts td{text-align:left;vertical-align:top;border:0;border-bottom:1px solid #c3d6ca;padding:6px 8px 6px 0;overflow-wrap:anywhere}
 .fp-facts th{width:36%;color:#1b5a4c}
 .fp-facts tr{break-inside:avoid}
+.fp-keep{margin:16px 0 22px}
+.fp-keep .gc-hint{margin:6px 0 0}
+.fp-keep-status{font-weight:700;margin:6px 0 0}
+.fp-keep-status:empty{display:none}
+.fp-free{margin:20px 0 0!important}
+.fp-checks .gc-verdict{margin:0}
+.fp-sign-pick{margin:0 0 16px}
+.fp-sign-pick .gc-hint{margin:6px 0 0}
+.fp-signs{display:grid;grid-template-columns:1fr 1fr;gap:14mm;margin-top:26mm;break-inside:avoid}
+.fp-doc .fp-signs p{border-top:1px solid #111;padding-top:4px;margin:0;font-size:.85rem}
 @page{@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:9pt sans-serif;color:#444}}
 @media print{.fp-doc[hidden]{display:block!important}}

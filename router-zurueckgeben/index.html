@@ -13,15 +13,15 @@
   <meta property="og:title" content="Router zurückschicken: Rückgabe als PDF festhalten | Kramurai">
   <meta property="og:description" content="Router oder Mietgerät zurückschicken: Gerät, Seriennummer, Zubehör und Einlieferungsbeleg fotografieren und als PDF sichern. Kostenlos und ohne Anmeldung.">
   <meta property="og:url" content="https://kramurai.github.io/router-zurueckgeben/">
-  <meta property="og:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
+  <meta property="og:image" content="https://kramurai.github.io/assets/social/router-20261229.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
+  <meta property="og:image:alt" content="Kramurai: Router zurückschicken?">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Router zurückschicken: Rückgabe als PDF festhalten | Kramurai">
   <meta name="twitter:description" content="Router oder Mietgerät zurückschicken: Gerät, Seriennummer, Zubehör und Einlieferungsbeleg fotografieren und als PDF sichern. Kostenlos und ohne Anmeldung.">
-  <meta name="twitter:image" content="https://kramurai.github.io/assets/social/geld-zurueck-check-20261227.jpg">
-  <meta name="twitter:image:alt" content="Kramurai Geld-zurück-Check: Was steht dir noch zu?">
+  <meta name="twitter:image" content="https://kramurai.github.io/assets/social/router-20261229.jpg">
+  <meta name="twitter:image:alt" content="Kramurai: Router zurückschicken?">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/register-theme.css?v=20261010-claim-v1">
   <link rel="stylesheet" href="/geld-zurueck-check/check.css?v=20261229-2">
@@ -31,8 +31,8 @@
   <meta name="application-name" content="Kramurai">
   <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
   <script defer src="/assets/statistics.js?v=20261227-slot"></script>
-  <script defer src="/foto-protokoll/app.js?v=20261229-2"></script>
-  <link rel="stylesheet" href="/foto-protokoll/foto.css?v=20261229-2">
+  <script defer src="/foto-protokoll/app.js?v=20261229-3"></script>
+  <link rel="stylesheet" href="/foto-protokoll/foto.css?v=20261229-3">
   <link rel="stylesheet" href="/assets/old-cases.css?v=20261229-1">
   <script defer src="/assets/old-cases.js?v=20261229-1"></script>
 </head>
@@ -56,13 +56,17 @@
   <form class="gc-card no-print" id="protokoll" data-liste="router">
     <h2>Rückgabe als PDF festhalten</h2>
     <p class="gc-lead">Halte fest, welches Gerät du mit welchem Zubehör zurückschickst. Das hilft, wenn der Anbieter die Rückgabe bestreitet.</p>
-    <p class="gc-hint">Nichts wird hochgeladen oder gespeichert. Lass den Tab offen, bis das PDF fertig ist.</p>
-    <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Willst du die Originale behalten? Dann mach die Fotos zuerst mit der Kamera-App und wähl sie hier aus.</p><ul id="vorschlagsliste"></ul></div>
+    <p class="gc-hint"><a href="/foto-protokoll/beispiel.pdf">Beispiel-PDF ansehen</a></p>
+    <div class="fp-keep"><label class="gc-pick" for="merken"><input type="checkbox" id="merken" aria-describedby="merken-h"><span>Entwurf auf diesem Gerät merken</span></label>
+      <p class="gc-hint" id="merken-h">Damit machst du die Fotos heute und ergänzt den Einlieferungsbeleg morgen. Der Entwurf bleibt 90 Tage in diesem Browser. Ohne Haken wird nichts gespeichert. Hochgeladen wird nie etwas.</p>
+      <p class="fp-keep-status" role="status" id="merken-status"></p>
+      <button type="button" class="linkish" id="entwurf-neu" hidden>Entwurf löschen und neu anfangen</button></div>
+    <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Willst du die Originale behalten? Dann mach die Fotos zuerst mit der Kamera-App und wähl sie hier aus. Hast du den Beleg nur als PDF? Dann mach einen Screenshot davon.</p><ul id="vorschlagsliste"></ul></div>
     <p class="fp-more">Andere Fotos</p>
     <div class="fp-two fp-other"><input class="fp-file" type="file" id="kamera" accept="image/*" capture="environment" aria-label="Anderes Foto aufnehmen"><label class="btn btn-secondary fp-cam" for="kamera">Fotografieren</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple aria-label="Andere Fotos auswählen"><label class="btn btn-secondary" for="fotos">Auswählen</label></div>
     <p class="gc-status" role="status" id="meldung"></p>
     <ol class="fp-list" id="liste"></ol>
-    <h3 class="fp-sub">Angaben <span class="gc-opt">(freiwillig)</span></h3>
+    <p class="gc-hint fp-free">Alle Angaben sind freiwillig.</p>
     <div id="angaben"></div>
     <div class="gc-field"><label for="notiz">Notizen</label><p class="gc-hint" id="notiz-h">Zum Beispiel Zustand oder Name des Mitarbeiters im Shop</p><textarea id="notiz" rows="4" aria-describedby="notiz-h"></textarea></div>
     <button type="submit" class="btn btn-primary btn-big">Als PDF speichern</button>
