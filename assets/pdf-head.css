@@ -1,0 +1,7 @@
+.letter .pdf-head{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;height:23mm;padding:0 6mm 1mm;margin-bottom:6mm;border-radius:3mm;overflow:hidden}
+.letter .pdf-head .pdf-band{position:absolute;inset:0;width:100%;height:100%}
+.letter .pdf-brand{position:relative;display:flex;align-items:center;gap:3mm}
+.letter .pdf-brand img{display:block;height:13mm;width:auto}
+.letter .pdf-brand div img{height:9mm}
+.letter .pdf-brand span{display:block;margin-top:.8mm;font-size:8.5pt;line-height:1.2;font-weight:600;color:#fff;white-space:nowrap}
+.letter .pdf-head p{position:relative;margin:0;font-size:9.5pt;line-height:1.35;color:#fff;text-align:right}

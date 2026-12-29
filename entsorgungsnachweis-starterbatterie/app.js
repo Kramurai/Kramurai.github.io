@@ -23,24 +23,26 @@
     return { name: val('name'), address: val('anschrift'), count, shop: val('haendler'), order: val('bestellung'), date };
   }
 
-  // Ohne Angaben entsteht der leere Vordruck. tools/build_battery_form.cjs macht daraus das PDF zum Herunterladen.
-  function build(f) {
-    const table = make('table'), body = make('tbody');
-    [['Name', f.name], ['Anschrift', f.address, 'hoch'], ['Anzahl der Starterbatterien', f.count ? String(f.count) : ''], ['Onlinehändler und Bestellnummer', [f.shop, f.order].filter(Boolean).join(', ')],
-      ['Tag der Rückgabe', f.date ? german(f.date) : ''], ['Annahmestelle mit Anschrift', '', 'hoch']].forEach(([label, value, cls]) => {
-      const tr = make('tr', cls), th = make('th', '', label); th.scope = 'row'; tr.append(th, make('td', '', value)); body.append(tr);
-    });
-    table.append(body);
-    const sign = make('div', 'bn-sign'); sign.append(make('div', '', 'Ort und Datum'), make('div', '', 'Name, Unterschrift und Stempel der Annahmestelle'));
-    $('vordruck').replaceChildren(make('h2', '', 'Rückgabenachweis für Starterbatterien'), make('p', '', 'Entsorgungsnachweis nach § 19 Absatz 2 Batterierecht-Durchführungsgesetz (BattDG)'), table,
-      make('p', '', 'Die Annahmestelle bestätigt: Wir haben die oben genannten Starterbatterien am angegebenen Tag zurückgenommen. Pfand haben wir dafür nicht erstattet.'), sign,
-      make('p', 'bn-foot', 'Der Nachweis darf höchstens zwei Wochen alt sein, wenn er beim Onlinehändler vorgelegt wird. Private Vorlage, kein amtliches Formular.'));
+  // Ohne Angaben entsteht der leere Vordruck. tools/build_battery_form.cjs macht daraus die PDFs zum Herunterladen.
+  function build(f, plain) {
+    const box = (id, label, value, cls = '') => { const n = make('div', `bn-feld ${cls}`), v = make('div', 'bn-box', value); v.dataset.feld = id; n.append(make('p', '', label), v); return n; };
+    const part = (title, who, ...content) => { const n = make('section'), h = make('h3', '', title); h.append(make('small', '', who)); n.append(h, ...content); return n; };
+    const grid = (...n) => { const g = make('div', 'bn-grid'); g.append(...n); return g; };
+    const steps = make('ol'); ['Schick dem Onlinehändler ein Foto oder einen Scan dieser Seite und nenn deine Bestellnummer.', 'Beeil dich: Der Nachweis darf dabei höchstens zwei Wochen alt sein.', 'Du bekommst 7,50 € pro Batterie zurück. Heb das Original auf, bis das Geld da ist.'].forEach(t => steps.append(make('li', '', t)));
+    const next = make('div', 'bn-next'); next.append(make('p', '', 'So geht es danach weiter'), steps);
+    $('vordruck').replaceChildren(...(plain ? [] : [window.kramuraiPdfHead('Kostenloser Vordruck')]),
+      make('h2', '', 'Rückgabenachweis für Starterbatterien'), make('p', 'bn-sub', 'Auch Entsorgungsnachweis genannt, nach § 19 Absatz 2 BattDG (Batterierecht-Durchführungsgesetz)'),
+      part('Angaben zur Rückgabe', 'füllst du aus', grid(box('name', 'Name', f.name), box('datum', 'Tag der Rückgabe', f.date ? german(f.date) : ''), box('anschrift', 'Anschrift', f.address, 'breit'),
+        box('haendler', 'Onlinehändler', f.shop), box('bestellung', 'Bestellnummer', f.order), box('art', 'Bezeichnung', 'Gebrauchte Starterbatterie'), box('anzahl', 'Anzahl', f.count ? String(f.count) : ''))),
+      part('Bestätigung', 'füllt nur die Annahmestelle aus', make('p', 'bn-text', 'Wir haben die oben genannten Starterbatterien am angegebenen Tag zurückgenommen. Pfand haben wir dafür nicht erstattet.'),
+        grid(box('stelle', 'Annahmestelle mit Anschrift', '', 'breit hoch'), box('ausgestellt', 'Ort und Datum', '', 'unten'), box('', 'Name, Unterschrift und Stempel', '', 'stempel'))),
+      next, make('p', 'bn-foot', `Private Vorlage, kein amtliches Formular. Stand 30.12.2026${plain ? '' : ' · kramurai.github.io'}`));
   }
 
   $('nachweis').addEventListener('submit', e => {
     e.preventDefault();
     const f = read(); if (!f) return;
-    build(f);
+    build(f, $('ohne-logo').checked);
     const before = document.title; document.title = 'Batterie-Entsorgungsnachweis';
     window.addEventListener('afterprint', () => { document.title = before; }, { once: true });
     window.print();

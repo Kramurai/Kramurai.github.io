@@ -28,7 +28,7 @@ Handyverkauf, Router, Retoure und Autoverkauf haben unter ihren bisherigen Adres
 
 ## Batterie-Vordruck
 
-`node tools/build_battery_form.cjs` erzeugt `assets/batterie-entsorgungsnachweis-vordruck.pdf` aus der Seite selbst. Nach jeder Änderung am Vordruck neu ausführen. Die PDF-Versionen 1.0, 1.4 und 1.5 bleiben unter ihren Adressen erreichbar.
+`tools/build_battery_form.cjs` erzeugt aus der Seite selbst `assets/batterie-entsorgungsnachweis-vordruck.pdf` (mit Logo) und `assets/batterie-entsorgungsnachweis-neutral.pdf` (ohne Logo). Beide sind am Computer ausfüllbar. Der Aufruf steht oben im Programm. Nach jeder Änderung am Vordruck neu ausführen. Die PDF-Versionen 1.0, 1.4 und 1.5 bleiben unter ihren Adressen erreichbar.
 
 ## Lokal ansehen
 
