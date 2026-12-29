@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     if(!fresh)await p.addInitScript(()=>localStorage.setItem('kramurai-statistics-v1',JSON.stringify({version:1,choice:'deny',updatedAt:Date.now()})));
     await p.goto(base+'/geld-zurueck-check/');return p;
   }
-  const ALL=['nebenkosten','kaution','heizung','gutschein','strom','internet','batterie','bahn','flug','steuer','zuzahlung','rundfunk','familie'];
+  const ALL=['nebenkosten','kaution','heizung','gutschein','strom','internet','batterie','bahn','flug','steuer','zuzahlung','rundfunk','familie','pflege'];
   const ask=async(p,a=ALL)=>{for(const x of a)await p.check(`#auswahl input[value="${x}"]`);await p.getByRole('button',{name:'Ergebnis zeigen'}).click()};
   const letter=async(p,title,btn)=>{const d=p.locator('.gc-result',{hasText:title}).first();if(await d.getAttribute('open')===null)await d.locator('summary').click();await d.getByRole('button',{name:btn}).click()};
   const fill=async(p,o)=>{for(const [k,v] of Object.entries(o))await p.fill('#f-'+k,v)};
@@ -25,14 +25,14 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
   // Fristen hängen am Kalenderjahr
   for(const [day,g,s,banner] of [['2026-12-27','2023','2022',/Nur noch 4 Tage/],['2026-12-31','2023','2022',/Heute ist der letzte Tag/],['2027-01-01','2024','2023',null],['2027-12-01','2024','2023',/Nur noch 30 Tage/]]){
     const p=await open(day);const vis=await p.locator('#jahresende').isVisible();assert.equal(vis,!!banner,day);if(banner)assert.match(await p.locator('#jahresende').innerText(),banner);
-    await ask(p);assert.equal(await p.locator('.gc-result').count(),13);
+    await ask(p);assert.equal(await p.locator('.gc-result').count(),14);
     const t=await p.locator('.gc-results').innerText();assert(t.includes(`Gutscheine aus ${g}: 31.12.${day.slice(0,4)}`),t);assert(t.includes(`Freiwillige Erklärung für ${s}: 31.12.${day.slice(0,4)}`));
     assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);await p.context().close();
   }
   results.push('fristen-vier-stichtage');
 
   // Auswahl: leer, einzeln, ändern
-  { const p=await open('2026-12-27');assert.equal(await p.locator('#auswahl input').count(),13);assert(await p.locator('.gc-list').isVisible());
+  { const p=await open('2026-12-27');assert.equal(await p.locator('#auswahl input').count(),14);assert(await p.locator('.gc-list').isVisible());
     await p.getByRole('button',{name:'Ergebnis zeigen'}).click();assert.match(await p.locator('#anzahl').innerText(),/mindestens ein/);assert.equal(await p.locator('.gc-result').count(),0);
     await ask(p,['bahn','steuer']);assert.equal(await p.locator('.gc-result').count(),2);assert.match(await p.locator('.gc-title').first().innerText(),/Steuer/);assert.equal(await p.locator('.gc-list').isVisible(),false);assert(await p.evaluate(()=>document.activeElement.tagName==='H2'));
     await p.getByRole('button',{name:'Auswahl ändern'}).click();assert(await p.isChecked('input[value=bahn]'));await p.uncheck('input[value=bahn]');await p.getByRole('button',{name:'Ergebnis zeigen'}).click();assert.equal(await p.locator('.gc-result').count(),1);await p.context().close();results.push('auswahl-und-navigation'); }
@@ -51,8 +51,8 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     await p.pdf({path:path.join(out,'internet.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);await p.context().close();results.push('internet-tage-und-betraege'); }
 
   // Einzelseiten öffnen den Helfer direkt
-  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet'],['zuzahlungsbefreiung-rechner','einnahmen']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
-  results.push('vier-einzelseiten');
+  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet'],['zuzahlungsbefreiung-rechner','einnahmen'],['verhinderungspflege-abrechnen','kosten']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
+  results.push('fuenf-einzelseiten');
 
   // Zuzahlungen: von Hand nachgerechnete Fälle
   { const p=await open('2027-01-08');await p.goto(base+'/zuzahlungsbefreiung-rechner/');assert.equal(await p.locator('#f-jahr').inputValue(),'2026');
@@ -69,6 +69,23 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     t=await v({e:''});assert.equal(await p.locator('#f-einnahmen-e').isVisible(),true);
     t=await v({e:'48000',partner:'ja',k:'2',z:'520'});await fill(p,{...who,an:'Testkasse\nKassenweg 3\n12345 Musterstadt',nummer:'T000000000'});await send(p);const l=await p.locator('.letter').innerText();for(const x of ['Erstattung von Zuzahlungen für 2026, Versichertennummer T000000000','in meinem Haushalt wurden im Jahr 2026 gesetzliche Zuzahlungen von 520,00 € geleistet','427,38 €','92,62 €'])assert(l.includes(x),x+'\n'+l);assert(!/Rest des Jahres/.test(l));
     await p.pdf({path:path.join(out,'zuzahlung.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k!=='kramurai-statistics-v1').length),0);await p.context().close();results.push('zuzahlung-zehn-faelle'); }
+
+  // Verhinderungspflege: Grenzen, Fristen, Antrag
+  { const p=await open('2026-12-29');await p.goto(base+'/verhinderungspflege-abrechnen/');assert.deepEqual(await p.locator('#f-jahr option').allInnerTexts(),['2025','2026']);
+    const v=async o=>{for(const [k,d] of [['jahr','2025'],['grad','2'],['wer','fremd']])await p.selectOption('#f-'+k,o[k]||d);await p.fill('#f-kosten',o.k||'');if(o.wer==='nah')await p.fill('#f-extra',o.x||'');await p.fill('#f-schon',o.s||'');await send(p);return p.locator('#verdict').innerText()};
+    let t=await v({k:'900'});assert(/voraussichtlich 900,00 €/.test(t)&&/31\.12\.2026/.test(t)&&/in 2 Tagen/.test(t)&&/1\. Juli 2025/.test(t),t);
+    t=await v({k:'5000'});assert(/voraussichtlich 3\.539,00 €/.test(t),t);
+    t=await v({k:'5000',s:'1.000'});assert(/voraussichtlich 2\.539,00 €/.test(t),t);
+    t=await v({k:'900',wer:'nah'});assert(/voraussichtlich 694,00 €/.test(t),t);
+    t=await v({k:'1500',wer:'nah',grad:'3',x:'200,50'});assert(/voraussichtlich 1\.398,50 €/.test(t),t);
+    t=await v({k:'3000',wer:'nah',grad:'5',x:'2000'});assert(/voraussichtlich 3\.539,00 €/.test(t),t);
+    t=await v({k:'500',jahr:'2026'});assert(/31\.12\.2027/.test(t)&&!/Juli 2025/.test(t),t);
+    t=await v({k:'500',s:'3539'});assert(/ausgeschöpft/.test(t),t);assert.equal(await p.locator('#f-name').isVisible(),false);
+    t=await v({k:'500',grad:'1'});assert(/erst ab Pflegegrad 2/.test(t),t);
+    await v({k:'900',wer:'nah',x:'50'});await fill(p,{name:'Maria Beispiel',adresse:'Testweg 1\n12345 Musterstadt',an:'Pflegekasse Test\nKassenweg 3\n12345 Musterstadt',pflegt:'Erika Beispiel',grund:'Urlaub.',ersatz:'Tom <b>Test</b>\nProbeweg 2',zeiten:'04.08.2025 bis 10.08.2025\n12.09.2025, 14 bis 18 Uhr'});await send(p);
+    const l=await p.locator('.letter').innerText();for(const x of ['Antrag auf Erstattung der Verhinderungspflege 2025','Pflegegrad 2','Grund der Verhinderung: Urlaub.','Vertretung: Tom <b>Test</b>, Probeweg 2.','04.08.2025 bis 10.08.2025, 12.09.2025, 14 bis 18 Uhr.','bis zum zweiten Grad mit mir verwandt','900,00 €','Verdienstausfall von 50,00 €'])assert(l.includes(x),x+'\n'+l);assert(!l.includes('..'),l);assert.match(await p.locator('.gc-card').innerText(),/vielleicht nicht mehr rechtzeitig/);
+    await p.pdf({path:path.join(out,'pflege.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);await p.context().close();
+    const q=await open('2027-01-05');await q.goto(base+'/verhinderungspflege-abrechnen/');assert.deepEqual(await q.locator('#f-jahr option').allInnerTexts(),['2026']);await q.fill('#f-kosten','500');await send(q);assert.match(await q.locator('#verdict').innerText(),/31\.12\.2027/);await q.context().close();results.push('pflege-neun-faelle'); }
 
   // Foto-Protokoll
   { const p=await open('2026-12-27');await p.addInitScript(()=>{window.prints=0;window.print=()=>{window.prints++}});await p.goto(base+'/foto-protokoll/');
@@ -133,7 +150,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     for(const h of await p.locator('main a[href^="/"]').evaluateAll(a=>a.map(x=>x.href)))assert.equal((await p.request.get(h)).status(),200,h);assert.deepEqual(p.errs,[]);await p.context().close()}
   results.push('vier-breiten-und-startseite');
   // Neue Besucher ohne Statistik-Auswahl: Kein sichtbarer Knopf darf verdeckt sein.
-  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','zuzahlungsbefreiung-rechner/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
+  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','zuzahlungsbefreiung-rechner/','verhinderungspflege-abrechnen/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
     const p=await open('2026-12-27',w,true,h);await p.goto(base+'/'+u);await p.waitForTimeout(150);assert(await p.locator('.statistics-panel').isVisible(),u);assert.equal(await p.locator('.statistics-panel').evaluate(e=>getComputedStyle(e).position),'static',u);
     const covered=await p.evaluate(()=>[...document.querySelectorAll('main a.btn,main a.button,main button')].filter(x=>{const q=x.getBoundingClientRect();if(!q.height||q.top<0||q.bottom>innerHeight||x.closest('.statistics-panel')||x.disabled||!x.checkVisibility({visibilityProperty:true}))return false;const e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return !(e&&(x.contains(e)||e.closest('.gc-go,.wizard-nav')))}).map(x=>x.textContent));assert.deepEqual(covered,[],u+w);assert(await noOverflow(p),u+w);await p.getByRole('button',{name:'Ohne Statistik'}).click();assert.equal(await p.locator('.statistics-panel').isVisible(),false);await p.context().close()}
   results.push('neue-besucher-statistik-abfrage');
