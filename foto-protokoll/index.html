@@ -31,8 +31,8 @@
   <meta name="application-name" content="Kramurai">
   <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
   <script defer src="/assets/statistics.js?v=20261227-slot"></script>
-  <script defer src="app.js?v=20261229-1"></script>
-  <link rel="stylesheet" href="foto.css?v=20261229-1">
+  <script defer src="app.js?v=20261229-2"></script>
+  <link rel="stylesheet" href="foto.css?v=20261229-2">
 </head>
 <body class="gc-page">
 <header class="site-header">
@@ -54,8 +54,8 @@
     <h2>Fotos mit Notizen als PDF</h2>
     <p class="gc-hint">Nichts wird hochgeladen oder gespeichert. Lass den Tab offen, bis das PDF fertig ist.</p>
     <div class="gc-field"><label for="anlass">Wofür brauchst du es?</label><select id="anlass"><option value="">Etwas anderes</option></select></div>
-    <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Mach die Fotos am besten mit der Kamera-App. Dann behältst du die Originale und kannst das PDF später erstellen.</p><ul id="vorschlagsliste"></ul></div>
-    <div class="gc-actions"><label class="btn btn-secondary fp-add" for="fotos">Fotos hinzufügen</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple></div>
+    <div id="vorschlaege" hidden><h3>Diese Fotos helfen dir</h3><p class="gc-hint">Nimm, was zu dir passt. Willst du die Originale behalten? Dann mach die Fotos zuerst mit der Kamera-App und wähl sie hier aus.</p><ul id="vorschlagsliste"></ul></div>
+    <div class="fp-two fp-other"><input class="fp-file" type="file" id="kamera" accept="image/*" capture="environment" aria-label="Foto aufnehmen"><label class="btn btn-secondary fp-cam" for="kamera">Fotografieren</label><input class="fp-file" type="file" id="fotos" accept="image/*" multiple aria-label="Fotos auswählen"><label class="btn btn-secondary" for="fotos">Fotos auswählen</label></div>
     <p class="gc-status" role="status" id="meldung"></p>
     <ol class="fp-list" id="liste"></ol>
     <div class="gc-field"><label for="titel">Titel <span class="gc-opt">(freiwillig)</span></label><input id="titel" maxlength="120" autocomplete="off"></div>
