@@ -10,6 +10,7 @@ Die freigegebenen Vektorformen sind auf allen Website-Seiten eingebunden. Inhalt
 - `kramurai-wordmark-light-background.svg` / `kramurai-wordmark-dark-background.svg`: detaillierte Wortmarke aus v24 für größere Anwendungen und Druck.
 - `kramurai-logo-claim-light-background.svg` / `kramurai-logo-claim-dark-background.svg`: vollständige Kombinationen mit Rabenprofil und Claim.
 - `kramurai-logo-header.svg`: kompakte Kombination für dunkle Flächen, ohne Claim.
+- `kramurai-raven-tile.svg`: Rabenprofil auf weißem Feld für den dunklen Kopf im PDF.
 - `favicon.svg`: skalierbares Rabenprofil für Browser-Tabs.
 - `favicon.ico`: eingebundene Browser-Alternative mit 16, 32, 48 und 64 Pixeln; identische Kopie unter `/favicon.ico` für automatische Abrufe.
 - `apple-touch-icon.png`: 180-Pixel-Symbol für Smartphone-Verknüpfungen; identische Kopie unter `/apple-touch-icon.png`.

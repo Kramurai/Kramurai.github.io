@@ -39,8 +39,10 @@
   let active = LISTS[fixed] || null;
   let busy = false;
   // Vorab laden, damit das Logo beim Öffnen des Druckfensters schon da ist.
-  const raven = new Image(), word = new Image(); raven.alt = ''; word.alt = 'Kramurai';
-  raven.src = '/assets/brand/kramurai-raven-light-background.svg'; word.src = '/assets/brand/kramurai-wordmark-light-background.svg';
+  const raven = new Image(), word = new Image(), band = new Image(); raven.alt = band.alt = ''; band.className = 'fp-band'; word.alt = 'Kramurai';
+  // Der Balken ist ein Bild. Hintergrundfarben lassen manche Browser im PDF weg, dann wäre die helle Schrift unsichtbar.
+  band.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="230" viewBox="0 0 1800 230" preserveAspectRatio="none"><defs><linearGradient id="g"><stop stop-color="#143d38"/><stop offset="1" stop-color="#256b5b"/></linearGradient></defs><path fill="url(#g)" d="M0 0h1800v230H0z"/><path fill="#b8462e" d="M0 220h1800v10H0z"/></svg>');
+  raven.src = '/assets/brand/kramurai-raven-tile.svg'; word.src = '/assets/brand/kramurai-wordmark-dark-background.svg';
   const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const say = t => { $('meldung').textContent = t; };
   const pad = n => String(n).padStart(2, '0');
@@ -216,7 +218,7 @@
     const ticks = make('ul', 'fp-ticks'); ticks.append(...checks.map(t => make('li', '', t)));
     // Der Claim ist eigener Text. Im fertigen Logo wäre er auf A4 zu klein.
     const brand = make('div', 'fp-brand'), name = make('div'); name.append(word, make('span', '', 'Einfach. Nützlich. Kostenlos.')); brand.append(raven, name);
-    head.append(brand, make('p', '', `Erstellt am ${stamp(new Date())}`));
+    head.append(band, brand, make('p', '', `Erstellt am ${stamp(new Date())}`));
     doc.replaceChildren(head, make('h2', '', title), ...(active && active.title !== title ? [make('p', 'fp-under', active.title)] : active ? [make('p', 'fp-under', active.sub)] : []),
       make('p', 'fp-foot', 'Eigene Angaben und Fotos, von Kramurai nicht geprüft. Das Datum oben nennt die Erstellung des Protokolls, nicht den Zeitpunkt der Aufnahmen.' + (active && active.note ? ` ${active.note}` : '')),
       ...facts().map(([name, rows]) => part(name, sheet(rows))), ...(checks.length ? [part(active.checks[0], ticks)] : []),
