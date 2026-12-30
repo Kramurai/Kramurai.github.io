@@ -10,13 +10,13 @@ Kostenlose Helfer für den Alltag, vor allem zur Frage „Was steht dir noch zu?
 
 | Seite | Ordner |
 | --- | --- |
-| Geld-zurück-Check mit 14 Themen | [geld-zurueck-check](geld-zurueck-check/index.html) |
-| Nebenkosten, Kaution, Internetausfall, Zuzahlung, Verhinderungspflege | eigene Ordner, gemeinsames Programm `geld-zurueck-check/app.js` |
+| Geld-zurück-Check mit 15 Themen | [geld-zurueck-check](geld-zurueck-check/index.html) |
+| Nebenkosten, Kaution, Internetausfall, Zuzahlung, Verhinderungspflege, Gerät defekt | eigene Ordner, gemeinsames Programm `geld-zurueck-check/app.js` |
 | Foto-Protokoll mit Fotolisten | [foto-protokoll](foto-protokoll/index.html) |
 | Handy verkaufen | [handy-trade-in-dokumentieren](handy-trade-in-dokumentieren/index.html) |
 | Router, Retoure, Autoverkauf | eigene Ordner, gemeinsames Programm `foto-protokoll/app.js` |
 | Batterie-Entsorgungsnachweis | [entsorgungsnachweis-starterbatterie](entsorgungsnachweis-starterbatterie/index.html) |
-| Reparatur dokumentieren (alter Aufbau, bleibt bis zum Helfer „Gerät defekt“) | [reparatur-dokumentieren](reparatur-dokumentieren/index.html) |
+| Reparatur dokumentieren (alter Aufbau, bleibt, bis „Gerät defekt“ ihn ablöst) | [reparatur-dokumentieren](reparatur-dokumentieren/index.html) |
 
 ## Umbau der alten Helfer (29. Dezember 2026)
 

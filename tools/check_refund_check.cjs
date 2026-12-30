@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     if(!fresh)await p.addInitScript(()=>localStorage.setItem('kramurai-statistics-v1',JSON.stringify({version:1,choice:'deny',updatedAt:Date.now()})));
     await p.goto(base+'/geld-zurueck-check/');return p;
   }
-  const ALL=['nebenkosten','kaution','heizung','gutschein','strom','internet','batterie','bahn','flug','steuer','zuzahlung','rundfunk','familie','pflege'];
+  const ALL=['nebenkosten','kaution','heizung','gutschein','strom','internet','batterie','bahn','flug','steuer','zuzahlung','rundfunk','familie','pflege','defekt'];
   const ask=async(p,a=ALL)=>{for(const x of a)await p.check(`#auswahl input[value="${x}"]`);await p.getByRole('button',{name:'Ergebnis zeigen'}).click()};
   const letter=async(p,title,btn)=>{const d=p.locator('.gc-result',{hasText:title}).first();if(await d.getAttribute('open')===null)await d.locator('summary').click();await d.getByRole('button',{name:btn}).click()};
   const fill=async(p,o)=>{for(const [k,v] of Object.entries(o))await p.fill('#f-'+k,v)};
@@ -25,14 +25,14 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
   // Fristen hängen am Kalenderjahr
   for(const [day,g,s,banner] of [['2026-12-27','2023','2022',/Nur noch 4 Tage/],['2026-12-31','2023','2022',/Heute ist der letzte Tag/],['2027-01-01','2024','2023',null],['2027-12-01','2024','2023',/Nur noch 30 Tage/]]){
     const p=await open(day);const vis=await p.locator('#jahresende').isVisible();assert.equal(vis,!!banner,day);if(banner)assert.match(await p.locator('#jahresende').innerText(),banner);
-    await ask(p);assert.equal(await p.locator('.gc-result').count(),14);
+    await ask(p);assert.equal(await p.locator('.gc-result').count(),15);
     const t=await p.locator('.gc-results').innerText();assert(t.includes(`Gutscheine aus ${g}: 31.12.${day.slice(0,4)}`),t);assert(t.includes(`Freiwillige Erklärung für ${s}: 31.12.${day.slice(0,4)}`));
     assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);await p.context().close();
   }
   results.push('fristen-vier-stichtage');
 
   // Auswahl: leer, einzeln, ändern
-  { const p=await open('2026-12-27');assert.equal(await p.locator('#auswahl input').count(),14);assert(await p.locator('.gc-list').isVisible());
+  { const p=await open('2026-12-27');assert.equal(await p.locator('#auswahl input').count(),15);assert(await p.locator('.gc-list').isVisible());
     await p.getByRole('button',{name:'Ergebnis zeigen'}).click();assert.match(await p.locator('#anzahl').innerText(),/mindestens ein/);assert.equal(await p.locator('.gc-result').count(),0);
     await ask(p,['bahn','steuer']);assert.equal(await p.locator('.gc-result').count(),2);assert.match(await p.locator('.gc-title').first().innerText(),/Steuer/);assert.equal(await p.locator('.gc-list').isVisible(),false);assert(await p.evaluate(()=>document.activeElement.tagName==='H2'));
     await p.getByRole('button',{name:'Auswahl ändern'}).click();assert(await p.isChecked('input[value=bahn]'));await p.uncheck('input[value=bahn]');await p.getByRole('button',{name:'Ergebnis zeigen'}).click();assert.equal(await p.locator('.gc-result').count(),1);await p.context().close();results.push('auswahl-und-navigation'); }
@@ -51,8 +51,8 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     await p.pdf({path:path.join(out,'internet.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);await p.context().close();results.push('internet-tage-und-betraege'); }
 
   // Einzelseiten öffnen den Helfer direkt
-  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet'],['zuzahlungsbefreiung-rechner','einnahmen'],['verhinderungspflege-abrechnen','kosten']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
-  results.push('fuenf-einzelseiten');
+  for(const [u,f] of [['nebenkosten-frist','ende'],['kaution-zurueckfordern','auszug'],['internet-ausfall-entschaedigung','gemeldet'],['zuzahlungsbefreiung-rechner','einnahmen'],['verhinderungspflege-abrechnen','kosten'],['geraet-defekt','geliefert']]){const p=await open('2026-12-27');await p.goto(base+'/'+u+'/');assert(await p.locator('#f-'+f).isVisible());assert.equal(await p.locator('h1').count(),1);assert.equal(await p.getByRole('button',{name:'Zurück zum Ergebnis'}).count(),0);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),`https://kramurai.github.io/${u}/`);assert(await noOverflow(p));assert.deepEqual(p.errs,[]);await p.context().close()}
+  results.push('sechs-einzelseiten');
 
   // Zuzahlungen: von Hand nachgerechnete Fälle
   { const p=await open('2027-01-08');await p.goto(base+'/zuzahlungsbefreiung-rechner/');assert.equal(await p.locator('#f-jahr').inputValue(),'2026');
@@ -86,6 +86,39 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     const l=await p.locator('.letter').innerText();for(const x of ['Antrag auf Erstattung der Verhinderungspflege 2025','Pflegegrad 2','Grund der Verhinderung: Urlaub.','Vertretung: Tom <b>Test</b>, Probeweg 2.','04.08.2025 bis 10.08.2025, 12.09.2025, 14 bis 18 Uhr.','bis zum zweiten Grad mit mir verwandt','900,00 €','Verdienstausfall von 50,00 €'])assert(l.includes(x),x+'\n'+l);assert(!l.includes('..'),l);assert.match(await p.locator('.gc-card').innerText(),/vielleicht nicht mehr rechtzeitig/);
     await p.pdf({path:path.join(out,'pflege.pdf'),preferCSSPageSize:true});assert.deepEqual(p.errs,[]);assert.deepEqual(p.ext,[]);await p.context().close();
     const q=await open('2027-01-05');await q.goto(base+'/verhinderungspflege-abrechnen/');assert.deepEqual(await q.locator('#f-jahr option').allInnerTexts(),['2026']);await q.fill('#f-kosten','500');await send(q);assert.match(await q.locator('#verdict').innerText(),/31\.12\.2027/);await q.context().close();results.push('pflege-neun-faelle'); }
+
+  // Gerät defekt: Zuständigkeit, Fristgrenzen, Briefe
+  { const D='2026-12-30',go=async o=>{const p=await open(o.day||D);await p.goto(base+'/geraet-defekt/');await p.fill('#f-geliefert',o.g);await p.fill('#f-seit',o.s);
+      for(const k of ['wo','zustand','schuld','stand','wunsch','loesung','art'])if(o[k])await p.selectOption('#f-'+k,o[k]);if(o.m)await p.fill('#f-gemeldet',o.m);await send(p);const t=await p.locator('#verdict').innerText();assert(await noOverflow(p));assert.deepEqual(p.errs,[]);return [p,t]};
+    const is=async(o,yes,no=[],kind)=>{const [p,t]=await go(o);for(const x of yes)assert(t.includes(x),x+'\n'+t);for(const x of no)assert(!t.includes(x),'nicht: '+x+'\n'+t);if(kind)assert(await p.locator('.gc-verdict.'+kind).count(),kind+'\n'+t);return p};
+    const done=async(o,yes,no,kind,extra,brief,nicht=[],pdf)=>{const p=await is(o,yes,no,kind);await fill(p,{name:who.name,adresse:who.adresse,an:'Firma Test\nProbeweg 2\n12345 Musterstadt',geraet:'Testmarke <b>W1</b>',mangel:'Die Trommel dreht nicht.\nEs piept.',...extra});await send(p);const t=await p.locator('.letter').innerText();for(const x of brief)assert(t.includes(x),x+'\n'+t);for(const x of nicht.concat(['undefined','null','NaN','..']))assert(!t.includes(x),'nicht: '+x+'\n'+t);if(pdf)await p.pdf({path:path.join(out,pdf),preferCSSPageSize:true});assert.deepEqual(p.ext,[]);assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage)),['kramurai-statistics-v1']);await p.context().close()};
+    const shut=async(...a)=>(await is(...a)).context().close();
+    await done({g:'2026-08-15',s:'2026-12-20'},['Händler','15.08.2028','der Händler','zwölf Monate'],['Achtung'],'ok',{nummer:'R-7'},['Reklamation: Testmarke <b>W1</b>, Rechnung oder Bestellung R-7','am 15.08.2026','Seit dem 20.12.2026','Die Trommel dreht nicht. Es piept.','Ich wähle die Reparatur','13.01.2027','§ 477 BGB'],['Kulanz'],'defekt.pdf');
+    await done({g:'2026-05-10',s:'2026-05-10',wunsch:'ersatz'},['10.05.2028'],['zwölf Monate'],'ok',{},['Es war von Anfang an defekt','ein mangelfreies Ersatzgerät'],['Seit dem']);
+    await shut({g:'2025-12-20',s:'2026-12-20'},['der Händler'],['Beweisen muss\ndu','musst du belegen'],'ok');            // genau ein Jahr
+    await done({g:'2025-12-19',s:'2026-12-20'},['musst du belegen'],[],'wait',{},['Kulanz'],['§ 477']);                       // ein Tag darüber
+    await shut({g:'2025-01-30',s:'2026-12-01'},['01.04.2027'],['Achtung'],'wait');                                             // vier Monate nach dem Auftreten
+    await shut({g:'2025-01-30',s:'2026-05-01'},['30.01.2027','Achtung'],[],'wait');                                            // 31 Tage übrig
+    await shut({g:'2024-12-30',s:'2026-01-05'},['30.12.2026','Achtung'],[],'wait');                                            // letzter Tag
+    await shut({g:'2024-12-29',s:'2026-01-05',art:'wasch'},['seit dem 29.12.2026 vorbei','Hersteller'],['nicht vorbei'],'ok');  // einen Tag zu spät
+    await shut({g:'2024-12-29',s:'2026-12-30',art:'tv'},['Hersteller'],['vier Monate'],'ok');                                  // erst nach zwei Jahren aufgetreten
+    await shut({day:'2026-02-28',g:'2024-02-29',s:'2025-03-01'},['28.02.2026'],[],'wait');                                     // Schaltjahr
+    await shut({g:'2025-10-01',s:'2026-10-05',zustand:'gebraucht'},['ein Jahr verkürzt'],[],'wait');
+    await shut({g:'2026-10-01',s:'2026-12-05',zustand:'gebraucht'},['Händler'],['verkürzt'],'ok');
+    await shut({g:'2026-08-15',s:'2026-08-14'},['nicht vor der Übergabe'],[],'stop');
+    await shut({g:'2026-08-15',s:'2026-12-20',stand:'verweist',m:'2026-12-19'},['bevor er aufgetreten'],[],'stop');
+    await done({g:'2026-08-15',s:'2026-12-10',stand:'verweist',m:'2026-12-12'},['nicht einfach zum Hersteller'],[],'ok',{},['am 12.12.2026 gemeldet','Mein Vertragspartner sind aber Sie'],[],'defekt-verweis.pdf');
+    await done({g:'2026-08-15',s:'2026-12-10',stand:'wartet',m:'2026-12-17'},['bis zum 31.12.2026'],['Zwei Wochen sind um'],'ok',{},['bis zum 06.01.2027'],['letzte Frist']);
+    await done({g:'2026-08-15',s:'2026-12-10',stand:'wartet',m:'2026-12-16'},['Zwei Wochen sind um'],[],'ok',{},['letzte Frist','06.01.2027','zurückzutreten']);
+    await done({g:'2026-08-15',s:'2026-10-10',stand:'fehl',loesung:'geld'},['vom Kauf zurücktreten','kleinen Mangel'],[],'ok',{preis:'499',versuch:'Reparatur vom 12. bis 20. November.'},['Rücktritt vom Kauf','(Reparatur vom 12. bis 20. November)','499,00 €','IBAN: bitte ergänzen'],[],'defekt-ruecktritt.pdf');
+    await done({g:'2026-08-15',s:'2026-10-10',stand:'fehl',loesung:'minderung'},['einen Teil des Preises'],[],'ok',{minus:'120',versuch:'Austausch im November',iban:'DE00 TEST'},['Minderung des Kaufpreises','120,00 €','DE00 TEST'],['zurückgeben']);
+    await done({g:'2026-08-15',s:'2026-10-10',schuld:'ja',art:'handy'},['eigene Schäden','Geräteversicherung'],['Garantie'],'ok',{nummer:'S1'},['Reparatur: ','Seriennummer S1','berufe mich auf § 479b BGB','dem Preis zugestimmt'],['Garantie'],'defekt-hersteller.pdf');
+    await done({g:'2024-08-15',s:'2026-10-10',art:'handy'},['20.06.2025','wohl älter','Garantie'],[],'wait',{},['Bitte prüfen Sie, ob'],['berufe']);
+    await shut({g:'2026-08-15',s:'2026-10-10',wo:'privat',art:'wasch'},['Private Verkäufer','oft unklar'],[],'wait');
+    await shut({g:'2024-08-15',s:'2026-10-10',art:'sauger'},['Einzelfall'],[],'wait');
+    { const [p,t]=await go({g:'2024-08-15',s:'2026-10-10',art:'anderes'});assert(/Repair-Café/.test(t)&&/Preis/.test(t),t);assert.equal(await p.locator('#f-name').isVisible(),false);await p.context().close(); }
+    { const [p]=await go({g:'2024-08-15',s:'2026-10-10'});assert(await p.locator('#f-art-e').isVisible());assert.equal(await p.locator('#f-stand').isVisible(),false);await p.context().close(); }
+    results.push('geraet-defekt-24-faelle'); }
 
   // Foto-Protokoll
   { const p=await open('2026-12-27');await p.addInitScript(()=>{window.prints=0;window.print=()=>{window.prints++}});await p.goto(base+'/foto-protokoll/');
@@ -150,7 +183,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
     for(const h of await p.locator('main a[href^="/"]').evaluateAll(a=>a.map(x=>x.href)))assert.equal((await p.request.get(h)).status(),200,h);assert.deepEqual(p.errs,[]);await p.context().close()}
   results.push('vier-breiten-und-startseite');
   // Neue Besucher ohne Statistik-Auswahl: Kein sichtbarer Knopf darf verdeckt sein.
-  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','zuzahlungsbefreiung-rechner/','verhinderungspflege-abrechnen/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
+  for(const [w,h] of [[320,568],[390,664],[412,839],[1280,800]])for(const u of ['','geld-zurueck-check/','nebenkosten-frist/','kaution-zurueckfordern/','internet-ausfall-entschaedigung/','zuzahlungsbefreiung-rechner/','verhinderungspflege-abrechnen/','geraet-defekt/','foto-protokoll/','entsorgungsnachweis-starterbatterie/','retoure-dokumentieren/','router-zurueckgeben/','handy-trade-in-dokumentieren/','autoverkauf-dokumentieren/','reparatur-dokumentieren/']){
     const p=await open('2026-12-27',w,true,h);await p.goto(base+'/'+u);await p.waitForTimeout(150);assert(await p.locator('.statistics-panel').isVisible(),u);assert.equal(await p.locator('.statistics-panel').evaluate(e=>getComputedStyle(e).position),'static',u);
     const covered=await p.evaluate(()=>[...document.querySelectorAll('main a.btn,main a.button,main button')].filter(x=>{const q=x.getBoundingClientRect();if(!q.height||q.top<0||q.bottom>innerHeight||x.closest('.statistics-panel')||x.disabled||!x.checkVisibility({visibilityProperty:true}))return false;const e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return !(e&&(x.contains(e)||e.closest('.gc-go,.wizard-nav')))}).map(x=>x.textContent));assert.deepEqual(covered,[],u+w);assert(await noOverflow(p),u+w);await p.getByRole('button',{name:'Ohne Statistik'}).click();assert.equal(await p.locator('.statistics-panel').isVisible(),false);await p.context().close()}
   results.push('neue-besucher-statistik-abfrage');

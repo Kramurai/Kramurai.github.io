@@ -186,6 +186,18 @@
       source: ['KiZ-Lotse', 'https://www.arbeitsagentur.de/familie-und-kinder/kiz-lotse'], source2: ['Familienportal des Bundes', 'https://familienportal.de/familienportal/familienleistungen/kinderzuschlag']
     },
     {
+      id: 'defekt',
+      title: 'Defektes Gerät: Reparatur, Ersatz oder Geld zurück', gain: 'Oft kostenlos',
+      deadline: 'In der Regel zwei Jahre ab Erhalt',
+      steps: [
+        'Zuerst ist fast immer der Händler dran, nicht der Hersteller. Er muss kostenlos reparieren oder ersetzen.',
+        'Zeigt sich der Defekt im ersten Jahr, muss der Händler beweisen, dass das Gerät bei der Übergabe in Ordnung war.',
+        'Nach zwei Jahren muss bei manchen Geräten der Hersteller reparieren, zum Beispiel bei Waschmaschinen und Smartphones. Das kostet dann meist etwas.'
+      ],
+      letter: 'defekt',
+      source: ['§ 439 BGB', LAW + 'bgb/__439.html'], source2: ['Verbraucherzentrale', 'https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/ware-defekt-alles-zu-gewaehrleistung-und-schadenersatz-5057']
+    },
+    {
       id: 'batterie',
       title: 'Batteriepfand zurückholen', gain: '7,50 € pro Batterie',
       deadline: 'Nachweis höchstens 2 Wochen alt',
@@ -230,7 +242,7 @@
       t.linksNote && el('p', { class: 'gc-hint' }, t.linksNote),
       t.note && el('p', { class: 'gc-note' }, t.note),
       el('div', { class: 'gc-actions' },
-        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'pflege' ? 'Betrag schätzen und Antrag erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : 'Brief erstellen'),
+        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'pflege' ? 'Betrag schätzen und Antrag erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : t.letter === 'defekt' ? 'Zuständigkeit klären' : 'Brief erstellen'),
         t.helper && el('a', { class: 'btn btn-primary', href: t.helper[1] }, t.helper[0]),
         t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender'),
         t.remind && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, t.remind.label)),
@@ -516,15 +528,115 @@
     }
   };
 
+  // Defektes Gerät: §§ 437 bis 441, 475d, 475e, 477, 479a, 479b BGB. „ab“ = Beginn der Ersatzteilpflicht der Hersteller (Anhang II RL (EU) 2024/1799).
+  const DEVICES = {
+    wasch: ['Waschmaschine', '2021-03-01'], trockner: ['Wäschetrockner', '2025-07-01'], spuel: ['Geschirrspüler', '2021-03-01'],
+    kuehl: ['Kühl- oder Gefriergerät', '2021-03-01'], tv: ['Fernseher oder Monitor', '2021-03-01'], handy: ['Handy, Tablet, Telefon', '2025-06-20'],
+    sauger: ['Staubsauger, auch Roboter', ''], anderes: ['Etwas anderes', '']
+  };
+  const NEW_LAW = new Date(2026, 6, 31);
+  const addMonths = (d, n) => { const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate(); return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last)); };
+  function defect(v) {
+    const got = parse(v.geliefert), since = parse(v.seit), shop = v.wo === 'haendler' && v.schuld === 'nein';
+    if (!got || !since) return { shop, live: shop };
+    const until = months => { const end = addMonths(got, months), extra = addMonths(since, 4); return since <= end && extra > end ? extra : end; };
+    const y2 = addMonths(got, 24), end = until(24);
+    return { got, since, shop, end, live: shop && since <= y2 && today <= end, easy: since <= addMonths(got, 12), short: v.zustand === 'gebraucht' && today > until(12), days: Math.round((end - today) / 864e5) };
+  }
+  // Gebrauchte Geräte können vor Beginn der Pflicht auf den Markt gekommen sein.
+  function maker(v, s) {
+    const from = parse(DEVICES[v.art][1]), used = v.wo === 'privat' || v.zustand === 'gebraucht', fits = !!from && s.got >= from;
+    return { from, fits, sure: fits && !used };
+  }
+  const live = v => defect(v).live, failed = v => live(v) && v.stand === 'fehl';
+  const told = v => live(v) && (v.stand === 'verweist' || v.stand === 'wartet');
+  letters.defekt = {
+    title: 'Wer muss sich kümmern?',
+    init: { wo: 'haendler', zustand: 'neu', schuld: 'nein', stand: 'neu', wunsch: 'reparatur', loesung: 'geld', art: '' },
+    send: 'Eine E-Mail oder das Kontaktformular reicht meist. Beim Rücktritt und kurz vor Fristende ist ein Einschreiben sicherer. Leg eine Kopie der Rechnung bei, nicht das Original.',
+    fields: [
+      { id: 'wo', label: 'Wo hast du es gekauft?', select: [['haendler', 'Händler, auch online'], ['privat', 'Privatperson']] },
+      { id: 'zustand', label: 'Neu oder gebraucht?', select: [['neu', 'Neu'], ['gebraucht', 'Gebraucht']], when: v => v.wo === 'haendler' },
+      { id: 'geliefert', label: 'Wann hast du es bekommen?', date: true, past: true, hint: 'Es zählt der Tag der Übergabe, nicht die Bestellung.' },
+      { id: 'seit', label: 'Seit wann ist es defekt?', date: true, past: true, hint: 'Der Tag, an dem dir der Fehler zum ersten Mal aufgefallen ist.' },
+      { id: 'schuld', label: 'Wie ist es passiert?', hint: 'Eigener Schaden heißt zum Beispiel Sturz oder Wasser.', select: [['nein', 'Ohne mein Zutun'], ['ja', 'Eigener Schaden']] },
+      { id: 'stand', label: 'Was macht der Händler?', select: [['neu', 'Er weiß noch nichts'], ['verweist', 'Verweist an Hersteller'], ['wartet', 'Meldet sich nicht'], ['fehl', 'Reparatur half nicht']], when: live },
+      { id: 'gemeldet', label: 'Wann hast du es dem Händler gemeldet?', date: true, past: true, when: told },
+      { id: 'wunsch', label: 'Was möchtest du?', select: [['reparatur', 'Reparatur'], ['ersatz', 'Ein neues Gerät']], when: v => live(v) && (v.stand === 'neu' || v.stand === 'verweist') },
+      { id: 'loesung', label: 'Was möchtest du jetzt?', select: [['geld', 'Rückgabe, Geld zurück'], ['minderung', 'Behalten, Teil zurück']], when: failed },
+      { id: 'art', label: 'Was für ein Gerät ist es?', select: [['', 'Bitte wählen'], ...Object.entries(DEVICES).map(([k, d]) => [k, d[0]])], when: v => !live(v) },
+      ...person,
+      { id: 'an', label: v => live(v) ? 'Name und Anschrift des Händlers' : 'Name und Anschrift des Herstellers', area: true },
+      { id: 'geraet', label: 'Marke und Modell' },
+      { id: 'nummer', label: v => live(v) ? 'Rechnungs- oder Bestellnummer' : 'Seriennummer', optional: true },
+      { id: 'mangel', label: 'Was funktioniert nicht?', area: true, hint: 'Ein bis zwei Sätze reichen.' },
+      { id: 'versuch', label: 'Wann wurde repariert oder getauscht?', hint: 'Zum Beispiel: Reparatur vom 12. bis 20. November.', when: failed },
+      { id: 'preis', label: 'Kaufpreis in Euro', num: true, when: v => failed(v) && v.loesung === 'geld' },
+      { id: 'minus', label: 'Wie viel möchtest du zurück, in Euro?', num: true, hint: 'Überlege, wie viel weniger das Gerät mit dem Fehler wert ist.', when: v => failed(v) && v.loesung === 'minderung' },
+      { id: 'iban', label: 'IBAN für die Erstattung', optional: true, when: failed }],
+    check(v) {
+      const s = defect(v);
+      if (s.since < s.got) return { kind: 'stop', text: 'Der Defekt kann nicht vor der Übergabe aufgetreten sein. Bitte prüfe die beiden Daten.' };
+      if (s.live) {
+        if (told(v) && parse(v.gemeldet) < s.since) return { kind: 'stop', text: 'Du kannst den Defekt nicht gemeldet haben, bevor er aufgetreten ist. Bitte prüfe die beiden Daten.' };
+        const said = told(v) ? parse(v.gemeldet) : today, waited = Math.round((today - said) / 864e5);
+        const lead = {
+          neu: 'Zuständig ist der Händler, nicht der Hersteller. Er muss kostenlos reparieren oder ersetzen. In der Regel wählst du, was von beidem.',
+          verweist: 'Zuständig bleibt der Händler. Er darf dich nicht einfach zum Hersteller schicken.',
+          wartet: waited < 14 ? `Zuständig ist der Händler. Üblich sind etwa zwei Wochen, also bis zum ${de(addDays(said, 14))}. Erinnern kannst du ihn schon jetzt.` : 'Zuständig ist der Händler. Zwei Wochen sind um, setz ihm eine letzte Frist. Bleibt sie erfolglos, kannst du in der Regel dein Geld zurückverlangen.',
+          fehl: v.loesung === 'geld' ? 'Zuständig ist der Händler. Nach einem erfolglosen Versuch kannst du in der Regel vom Kauf zurücktreten. Bei einem kleinen Mangel geht das nicht, dann bleibt ein Teil des Preises. Für die Nutzung darf der Händler etwas abziehen.' : 'Zuständig ist der Händler. Nach einem erfolglosen Versuch kannst du in der Regel einen Teil des Preises zurückverlangen.'
+        }[v.stand];
+        const proof = s.easy ? '' : ' Weil sich der Defekt erst nach dem ersten Jahr gezeigt hat, musst du belegen, dass die Ursache schon bei der Übergabe da war.';
+        const used = s.short ? ' Bei Gebrauchtem kann die Frist auf ein Jahr verkürzt sein. Das gilt nur, wenn der Händler dich vor dem Kauf eigens darauf hingewiesen hat.' : '';
+        const hurry = s.days <= 31 ? ` Achtung: Die Frist endet am ${de(s.end)}. Ein Brief allein hält sie nicht sicher an. Hol dir schnell Rat, zum Beispiel bei der Verbraucherzentrale.` : '';
+        const longer = (v.stand === 'neu' || v.stand === 'verweist') && v.wunsch === 'reparatur' && s.got >= NEW_LAW ? ' Bei einer Reparatur verlängert sich die Frist einmal um zwölf Monate, wenn du ab dem 31. Juli 2026 gekauft hast.' : '';
+        return { kind: proof || used || hurry ? 'wait' : 'ok', rows: [['Zuständig', 'Händler', true], ['Kosten für dich', 'keine'], ['Beweisen muss', s.easy ? 'der Händler' : 'du'], ['In der Regel Zeit bis', de(s.end)]], text: lead + proof + used + longer + hurry };
+      }
+      const why = v.schuld === 'ja' ? 'Für eigene Schäden haftet der Händler nicht.' : v.wo === 'privat' ? 'Private Verkäufer schließen die Haftung meist aus. Anders ist es, wenn dir ein Mangel verschwiegen wurde.' : `Beim Händler ist die Frist in der Regel seit dem ${de(s.end)} vorbei.`;
+      const promise = v.schuld === 'ja' ? ' Vielleicht zahlt eine Geräteversicherung.' : ' Schau zuerst, ob noch eine Garantie des Herstellers läuft. Dann ist die Reparatur oft kostenlos.';
+      if (v.art === 'anderes') return { kind: 'info', text: `${why} Bei dieser Geräteart muss der Hersteller in der Regel nicht reparieren.${promise} Sonst hilft eine Werkstatt oder ein Repair-Café. Frag vorher nach dem Preis.` };
+      const { from, fits, sure } = maker(v, s);
+      return { kind: sure ? 'ok' : 'wait', rows: [['Zuständig', 'Hersteller', true], ['Kosten für dich', 'angemessener Preis']],
+        text: `${why} ${sure ? 'Der Hersteller muss dieses Gerät aber in der Regel reparieren, wenn das noch möglich ist.' : fits ? `Der Hersteller muss es aber in der Regel reparieren, wenn es seit dem ${de(from)} auf den Markt kam. Bei gebrauchten Geräten ist das oft unklar, frag nach.` : from ? `Die Reparaturpflicht des Herstellers gilt nur für Geräte, die seit dem ${de(from)} auf den Markt kamen. Deins ist wohl älter. Fragen lohnt sich trotzdem.` : 'Der Hersteller muss für diese Geräte keine Ersatzteile vorhalten. Ob er reparieren muss, hängt vom Einzelfall ab. Fragen lohnt sich trotzdem.'} Lass dir vorher den Preis nennen.${promise}` };
+    },
+    subject: v => `${!live(v) ? 'Reparatur' : !failed(v) ? 'Reklamation' : v.loesung === 'geld' ? 'Rücktritt vom Kauf' : 'Minderung des Kaufpreises'}: ${v.geraet}` + (v.nummer ? `, ${live(v) ? 'Rechnung oder Bestellung' : 'Seriennummer'} ${v.nummer}` : ''),
+    text: v => {
+      const s = defect(v), flat = x => x.trim().replace(/\s*\n\s*/g, ' ').replace(/[.\s]+$/, ''), by = n => de(addDays(today, n));
+      const broken = `${s.since.getTime() === s.got.getTime() ? 'Es war von Anfang an defekt' : `Seit dem ${de(s.since)} ist es defekt`}: ${flat(v.mangel)}.`;
+      if (!s.live) {
+        const { sure } = maker(v, s);
+        return [`ich besitze folgendes Gerät Ihrer Marke: ${flat(v.geraet)}. Seit dem ${de(s.since)} ist es defekt: ${flat(v.mangel)}.`,
+          sure ? 'Ich möchte es reparieren lassen und berufe mich auf § 479b BGB.' : 'Ich möchte es reparieren lassen. Bitte prüfen Sie, ob Sie nach § 479b BGB dazu verpflichtet sind. Falls nicht, bieten Sie mir bitte trotzdem eine Reparatur an.',
+          `Bitte teilen Sie mir bis zum ${by(14)} mit, was die Reparatur kostet, wie lange sie dauert und wohin ich das Gerät schicken oder bringen soll. Beginnen Sie bitte erst, wenn ich dem Preis zugestimmt habe.${v.schuld === 'nein' ? ' Falls noch eine Garantie läuft, bitte ich um eine kostenlose Reparatur.' : ''}`];
+      }
+      const first = `am ${de(s.got)} habe ich von Ihnen dieses Gerät erhalten: ${flat(v.geraet)}. ${broken}`;
+      const law = s.easy ? 'Der Mangel hat sich innerhalb eines Jahres nach der Übergabe gezeigt. Nach § 477 BGB wird deshalb vermutet, dass er von Anfang an vorhanden war.' : 'Falls Sie das ablehnen, begründen Sie es mir bitte schriftlich. Ich bitte Sie dann um eine Lösung aus Kulanz.';
+      if (v.stand === 'fehl') {
+        const tried = `Sie haben bereits versucht, den Mangel zu beheben (${flat(v.versuch)}). Er besteht aber weiterhin.`;
+        return v.loesung === 'geld'
+          ? [first, tried, `Ich trete deshalb nach §§ 437 und 475d BGB vom Kaufvertrag zurück. Bitte erstatten Sie mir den Kaufpreis von ${euro(v.preis)} bis zum ${by(14)} ${iban(v.iban)}.`, 'Sie bekommen das Gerät zurück. Bitte teilen Sie mir mit, wie ich es auf Ihre Kosten zurückgeben kann.']
+          : [first, tried, `Ich mindere deshalb den Kaufpreis nach §§ 437 und 441 BGB um ${euro(v.minus)}. Das Gerät behalte ich. Bitte überweisen Sie den Betrag bis zum ${by(14)} ${iban(v.iban)}.`];
+      }
+      if (v.stand === 'wartet') {
+        const said = parse(v.gemeldet), late = Math.round((today - said) / 864e5) >= 14, end = late ? addDays(today, 7) : new Date(Math.max(addDays(said, 14), addDays(today, 7)));
+        return [first, `Das habe ich Ihnen am ${de(said)} gemeldet. Bisher ist der Mangel nicht behoben.`,
+          `${late ? 'Ich setze Ihnen eine letzte Frist: Bitte reparieren oder ersetzen Sie das Gerät' : 'Bitte reparieren oder ersetzen Sie das Gerät'} bis zum ${de(end)}. Danach behalte ich mir vor, vom Kaufvertrag zurückzutreten oder den Kaufpreis zu mindern.`, law];
+      }
+      return [first, v.stand === 'verweist' && `Das habe ich Ihnen am ${de(parse(v.gemeldet))} gemeldet. Sie haben mich an den Hersteller verwiesen. Mein Vertragspartner sind aber Sie. Eine Garantie des Herstellers ersetzt meine gesetzlichen Rechte Ihnen gegenüber nicht.`,
+        `Nach §§ 437 und 439 BGB verlange ich Nacherfüllung. Ich wähle ${v.wunsch === 'ersatz' ? 'ein mangelfreies Ersatzgerät' : 'die Reparatur'}. Bitte erledigen Sie das bis zum ${by(14)} und teilen Sie mir mit, wie Sie das Gerät bekommen. Die Kosten dafür tragen Sie.`, law].filter(Boolean);
+    }
+  };
+
   const draft = {};
   function letter(kind, quiet) {
     const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse, ...L.init });
     const form = el('form', { class: 'gc-card', novalidate: true },
       el('h2', {}, L.title), el('p', { class: 'gc-hint' }, 'Deine Angaben bleiben in diesem Tab und werden nicht gespeichert.'));
+    const text = x => typeof x === 'function' ? x(v) : x;
     const rows = {}, isBasic = f => f.date || f.select || f.basic;
     // Erst das Ergebnis, dann die Angaben für den Brief.
     const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, L.message ? 'Für die Nachricht' : L.rest || 'Für den Brief'));
-    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen', pflege: 'Betrag schätzen' }[kind] || 'Weiter';
+    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen', pflege: 'Betrag schätzen', defekt: 'Wer ist zuständig?' }[kind] || 'Weiter';
     const go = el('button', { type: 'submit', class: 'btn btn-primary' }, firstLabel);
     L.fields.forEach(f => {
       const id = `f-${f.id}`;
@@ -535,11 +647,11 @@
       const err = el('p', { class: 'gc-error', id: `${id}-e`, hidden: true });
       input.setAttribute('aria-describedby', f.hint ? `${id}-h ${id}-e` : `${id}-e`);
       input.addEventListener('input', () => { v[f.id] = input.value.trim(); if (f.id === 'name' || f.id === 'adresse') draft[f.id] = v[f.id]; toggle(); });
-      rows[f.id] = el('div', { class: 'gc-field' }, el('label', { for: id }, f.label, f.optional && el('span', { class: 'gc-opt' }, ' (freiwillig)')), f.hint && el('p', { class: 'gc-hint', id: `${id}-h` }, f.hint), input, err);
+      rows[f.id] = el('div', { class: 'gc-field' }, el('label', { for: id }, el('span', {}, text(f.label)), f.optional && el('span', { class: 'gc-opt' }, ' (freiwillig)')), f.hint && el('p', { class: 'gc-hint', id: `${id}-h` }, f.hint), input, err);
       (isBasic(f) ? form : rest).append(rows[f.id]);
     });
     const active = f => !f.when || f.when(v);
-    const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); });
+    const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); if (typeof f.label === 'function') $('label span', rows[f.id]).textContent = f.label(v); });
     toggle();
     const unlock = on => { rest.hidden = !on; go.textContent = on ? (L.message ? 'Nachricht ansehen' : L.view || 'Brief ansehen') : firstLabel; };
     form.append(el('div', { id: 'verdict', role: 'status' }), rest, el('div', { class: 'gc-actions' }, go, !tool && el('button', { type: 'button', class: 'btn btn-secondary', onclick: results }, 'Zurück zum Ergebnis')));
