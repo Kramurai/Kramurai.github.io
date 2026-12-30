@@ -20,3 +20,4 @@
 @page{margin:15mm 15mm 12mm}
 @media print{.bn-doc[hidden]{display:block!important}.letter.bn-doc{font-size:10.5pt}}
 .bn-ohne{margin:0 0 18px}
+.bn-faq{margin-top:26px!important}.bn-faq~h3{font-size:1.06rem;line-height:1.35;margin:18px 0 4px}.bn-faq~h3+p{margin:0}.bn-faq~.gc-links{margin-top:22px}
