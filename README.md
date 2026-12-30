@@ -10,8 +10,8 @@ Kostenlose Helfer für den Alltag, vor allem zur Frage „Was steht dir noch zu?
 
 | Seite | Ordner |
 | --- | --- |
-| Geld-zurück-Check mit 15 Themen | [geld-zurueck-check](geld-zurueck-check/index.html) |
-| Nebenkosten, Kaution, Internetausfall, Zuzahlung, Verhinderungspflege, Gerät defekt | eigene Ordner, gemeinsames Programm `geld-zurueck-check/app.js` |
+| Geld-zurück-Check mit 16 Themen | [geld-zurueck-check](geld-zurueck-check/index.html) |
+| Nebenkosten, Kaution, Internetausfall, Zuzahlung, Verhinderungspflege, Entlastungsbetrag, Gerät defekt | eigene Ordner, gemeinsames Programm `geld-zurueck-check/app.js` |
 | Foto-Protokoll mit Fotolisten | [foto-protokoll](foto-protokoll/index.html) |
 | Handy verkaufen | [handy-trade-in-dokumentieren](handy-trade-in-dokumentieren/index.html) |
 | Router, Retoure, Autoverkauf | eigene Ordner, gemeinsames Programm `foto-protokoll/app.js` |
