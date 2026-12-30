@@ -1,12 +1,22 @@
 .bn-form{margin-top:22px}
-.bn-doc h2{font-size:18pt;margin:0 0 2px;color:#111}
-.bn-doc table{width:100%;border-collapse:collapse;margin:16px 0 20px;table-layout:fixed}
-.bn-doc th,.bn-doc td{border:1px solid #555;padding:7px 9px;text-align:left;vertical-align:top;font-size:11pt;overflow-wrap:anywhere}
-.bn-doc th{width:38%;font-weight:700;background:#f3f3f3}
-.bn-doc td{height:14mm}
-.bn-doc .hoch td{height:23mm}
-.bn-doc .bn-sign{display:grid;grid-template-columns:1fr 1.35fr;gap:10mm;margin:8mm 0 7mm}
-.bn-doc .bn-sign div{border-top:1px solid #111;margin-top:26mm;padding-top:4px;font-size:10pt}
-.bn-doc .bn-foot{font-size:9pt;color:#444;margin:0}
-@media print{.bn-doc[hidden]{display:block!important}.bn-doc th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .bn-title{font-size:clamp(1.75rem,8vw,2.9rem)!important}
+.bn-doc h2{font-size:18pt;line-height:1.2;margin:0;color:#18372f}
+.bn-doc .bn-sub{font-size:9.5pt;color:#444;margin:1mm 0 0}
+.bn-doc h3{font-size:12pt;line-height:1.25;margin:6mm 0 3mm;padding-left:9px;border-left:4px solid #b8462e;color:#1b5a4c}
+.bn-doc h3 small{font-size:9.5pt;font-weight:400;color:#444;margin-left:3mm}
+.bn-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:3mm 5mm}
+.bn-doc .bn-feld p{margin:0 0 1mm;font-size:9pt;line-height:1.25;font-weight:700;color:#1b5a4c}
+.bn-box{border:1px solid #8fae9e;border-radius:1.5mm;height:11mm;padding:2.8mm 2.5mm;font-size:11pt;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
+.bn-grid .breit{grid-column:1/-1}
+.bn-grid .hoch .bn-box{height:17mm}
+.bn-grid .stempel{grid-area:2/2/4/3}
+.bn-grid .stempel .bn-box{height:36mm}
+.bn-grid:has(.stempel){grid-template-columns:1fr 1.35fr}
+.bn-doc .bn-text{margin:0 0 3mm}
+.bn-next{margin-top:6mm;border:1px solid #c3d6ca;border-radius:2mm;padding:3mm 4mm;background:#eff6f1;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9.5pt;line-height:1.4}
+.bn-doc .bn-next p{margin:0 0 1mm;font-weight:700;color:#1b5a4c}
+.bn-next ol{margin:0;padding-left:5mm}
+.bn-doc .bn-foot{font-size:8.5pt;color:#444;margin:3mm 0 0}
+@page{margin:15mm 15mm 12mm}
+@media print{.bn-doc[hidden]{display:block!important}.letter.bn-doc{font-size:10.5pt}}
+.bn-ohne{margin:0 0 18px}

@@ -31,9 +31,11 @@
   <meta name="application-name" content="Kramurai">
   <link rel="stylesheet" href="/assets/statistics.css?v=20261227-slot">
   <script defer src="/assets/statistics.js?v=20261227-slot"></script>
-  <script defer src="app.js?v=20261229-2"></script>
+  <link rel="stylesheet" href="/assets/pdf-head.css?v=20261230-1">
+  <script defer src="/assets/pdf-head.js?v=20261230-1"></script>
+  <script defer src="app.js?v=20261230-1"></script>
   <script defer src="/assets/old-cases.js?v=20261229-1"></script>
-  <link rel="stylesheet" href="batterie.css?v=20261229-1">
+  <link rel="stylesheet" href="batterie.css?v=20261230-1">
   <link rel="stylesheet" href="/assets/old-cases.css?v=20261229-1">
 </head>
 <body class="gc-page">
@@ -53,10 +55,11 @@
 <main class="wrap gc-wrap">
   <h1 class="no-print bn-title">Batterie-Entsorgungs&shy;nachweis</h1>
   <section class="gc-card no-print">
-    <h2>Neutraler Vordruck als PDF</h2>
+    <h2>Vordruck als PDF</h2>
     <p class="gc-lead">Lass die Rückgabe deiner alten Autobatterie bestätigen. Damit bekommst du vom Onlinehändler 7,50&nbsp;€ Pfand pro Batterie zurück.</p>
     <a class="btn btn-primary btn-big" href="/assets/batterie-entsorgungsnachweis-vordruck.pdf" download>Vordruck als PDF laden</a>
-    <p class="gc-hint">Eine A4-Seite ohne Werbung. Gilt für Starterbatterien von Autos und Motorrädern, nicht für Akkus von E-Bikes oder Elektroautos.</p>
+    <p class="gc-hint">Eine A4-Seite für jeden Onlinehändler, auch am Computer ausfüllbar. <a href="/assets/batterie-entsorgungsnachweis-neutral.pdf" download>Neutrale Fassung ohne Logo laden</a></p>
+    <p class="gc-hint">Gilt für Starterbatterien von Autos und Motorrädern, nicht für Akkus von E-Bikes oder Elektroautos.</p>
   </section>
   <form class="gc-card no-print bn-form" id="nachweis" novalidate>
     <h2>Mit deinen Angaben</h2>
@@ -67,6 +70,7 @@
     <div class="gc-field"><label for="haendler">Onlinehändler</label><input id="haendler" maxlength="80" autocomplete="off"></div>
     <div class="gc-field"><label for="bestellung">Bestellnummer</label><input id="bestellung" maxlength="60" autocomplete="off"></div>
     <div class="gc-field"><label for="datum">Abgegeben am</label><p class="gc-hint" id="datum-h">Erst nach der Abgabe eintragen</p><input type="date" id="datum" aria-describedby="datum-h"></div>
+    <label class="gc-pick bn-ohne"><input type="checkbox" id="ohne-logo"><span>Ohne Kramurai-Logo drucken</span></label>
     <button type="submit" class="btn btn-primary btn-big">Vordruck ausgefüllt drucken</button>
     <button type="button" class="btn btn-secondary btn-big" id="nachricht">Nachricht an den Händler</button>
     <p class="gc-status" role="status" id="meldung"></p>
