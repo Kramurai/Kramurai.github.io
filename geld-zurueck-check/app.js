@@ -17,10 +17,13 @@
   const left = daysLeft === 0 ? 'heute letzter Tag' : daysLeft === 1 ? 'noch 1 Tag' : `noch ${daysLeft} Tage`;
 
   const LAW = 'https://www.gesetze-im-internet.de/';
+  // Entlastungsbetrag: Reste aus 2026 bis 30.06.2027, seit 2027 je Quartal ohne Übertragung (§ 45b SGB XI, BGBl. 2026 I Nr. 438).
+  const RELIEF = { month: 131, quarter: 393, until: new Date(2027, 5, 30), gradeOne: new Date(2028, 5, 30) };
+  const restOpen = today <= RELIEF.until, quarterOn = Y >= 2027, quarterEnd = new Date(Y, Math.floor(today.getMonth() / 3) * 3 + 3, 0);
   const topics = [
     {
       id: 'pflege', yearEnd: true,
-      title: 'Vertretung in der Pflege abrechnen', gain: 'Bis zu 3.539 € pro Jahr',
+      title: 'Vertretung in der Pflege abrechnen', gain: `Bis zu 3.539 € für ${Y - 1}`,
       deadline: `Vertretungen aus ${Y - 1}: 31.12.${Y}`,
       steps: [
         'Wer einen Angehörigen ab Pflegegrad 2 zu Hause pflegt und sich vertreten lässt, bekommt die Kosten erstattet. Das gilt bei Urlaub und Krankheit, aber auch für einzelne Stunden.',
@@ -31,6 +34,19 @@
       note: 'Springen nahe Angehörige oder Mitbewohner ein, gilt eine niedrigere Grenze. Der Rechner berücksichtigt das.',
       source: ['§ 39 SGB XI', LAW + 'sgb_11/__39.html'], source2: ['Bundesgesundheitsministerium', 'https://www.bundesgesundheitsministerium.de/verhinderungspflege'],
       ics: `Antrag Verhinderungspflege ${Y - 1} muss bei der Pflegekasse sein`
+    },
+    {
+      id: 'entlastung',
+      title: 'Entlastungsbetrag nutzen', gain: restOpen ? 'Bis zu 1.572 € aus 2026' : 'Bis zu 393 € pro Quartal',
+      deadline: restOpen ? 'Rest aus 2026: 30.06.2027' : `Dieses Quartal: ${de(quarterEnd)}`,
+      steps: [
+        'Wer mit Pflegegrad zu Hause lebt, bekommt Geld für Hilfe im Haushalt, Betreuung oder Tagespflege. Es wird nicht ausgezahlt, sondern gegen Rechnung erstattet.',
+        restOpen ? 'Was aus 2026 übrig ist, kannst du bis zum 30. Juni 2027 nutzen. Danach verfällt es.' : 'Seit 2027 gibt es den Betrag je Quartal. Was übrig bleibt, verfällt am Quartalsende.',
+        'Der Anbieter muss anerkannt sein. Frag vorher bei der Pflegekasse nach.'
+      ],
+      letter: 'entlastung',
+      note: 'In Pflegegrad 1 gibt es das Geld ab 2027 nur noch, wenn du ihn Ende 2026 schon hattest.',
+      source: ['§ 45b SGB XI', LAW + 'sgb_11/__45b.html'], source2: ['Bundesgesundheitsministerium', 'https://www.bundesgesundheitsministerium.de/service/gesetze-und-verordnungen/guv-21-lp/pnog']
     },
     {
       id: 'gutschein', yearEnd: true,
@@ -242,7 +258,7 @@
       t.linksNote && el('p', { class: 'gc-hint' }, t.linksNote),
       t.note && el('p', { class: 'gc-note' }, t.note),
       el('div', { class: 'gc-actions' },
-        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'pflege' ? 'Betrag schätzen und Antrag erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : t.letter === 'defekt' ? 'Zuständigkeit klären' : 'Brief erstellen'),
+        t.letter && el('button', { type: 'button', class: 'btn btn-primary', onclick: () => letter(t.letter) }, t.letter === 'nebenkosten' ? 'Frist prüfen und Brief erstellen' : t.letter === 'internet' ? 'Betrag berechnen und Brief erstellen' : t.letter === 'pflege' ? 'Betrag schätzen und Antrag erstellen' : t.letter === 'zuzahlung' ? 'Grenze berechnen' : t.letter === 'gutschein' ? 'Nachricht an den Händler' : t.letter === 'defekt' ? 'Zuständigkeit klären' : t.letter === 'entlastung' ? 'Rest berechnen und Brief erstellen' : 'Brief erstellen'),
         t.helper && el('a', { class: 'btn btn-primary', href: t.helper[1] }, t.helper[0]),
         t.ics && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, 'Frist in Kalender'),
         t.remind && el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(t) }, t.remind.label)),
@@ -627,6 +643,54 @@
     }
   };
 
+  function relief(v) {
+    const old = v.zeit === '2026', total = old ? Number(v.monate) * RELIEF.month : RELIEF.quarter, used = num(v.genutzt);
+    return { old, total, used, rest: Math.max(0, Math.round((total - used) * 100) / 100), end: old ? RELIEF.until : quarterEnd };
+  }
+  const reliefTimes = [restOpen && ['2026', 'Rest aus 2026'], quarterOn && ['quartal', `Dieses Quartal, bis ${de(quarterEnd)}`]].filter(Boolean);
+  letters.entlastung = {
+    id: 'entlastungsbetrag', title: 'Wie viel ist noch übrig?', init: { zeit: reliefTimes[0][0], grad: '2', vorher: 'ja', monate: '12', was: 'frage' },
+    get remind() {
+      if (!restOpen || today >= new Date(2027, 5, 1)) return null;
+      const early = today < new Date(2027, 3, 1);
+      return { date: [2027, early ? 4 : 6, 1], label: early ? 'Erinnerung am 1. April' : 'Erinnerung am 1. Juni', title: 'Entlastungsbetrag: Rest aus 2026 bis 30. Juni nutzen', text: 'Danach verfällt das Geld. Rest berechnen: https://kramurai.github.io/entlastungsbetrag-rest/' };
+    },
+    send: v => `Unterschreiben und ${v.was === 'geld' ? 'mit Kopien der Rechnungen ' : ''}an die Pflegekasse schicken. Das geht oft auch über ihre App oder ihr Online-Portal.`,
+    fields: [
+      { id: 'zeit', label: 'Um welches Geld geht es?', select: reliefTimes, when: () => reliefTimes.length > 1 },
+      { id: 'grad', label: 'Welcher Pflegegrad?', select: [['2', 'Pflegegrad 2 bis 5'], ['1', 'Pflegegrad 1']] },
+      { id: 'vorher', label: 'Bestand Pflegegrad 1 schon Ende 2026?', select: [['ja', 'Ja'], ['nein', 'Nein']], when: v => v.zeit === 'quartal' && v.grad === '1' },
+      { id: 'monate', label: 'Wie viele Monate 2026 mit Pflegegrad zu Hause?', select: Array.from({ length: 12 }, (_, i) => [String(12 - i), i === 0 ? 'Das ganze Jahr' : i === 11 ? '1 Monat' : `${12 - i} Monate`]), hint: 'Zähl nur volle Monate. Ob ein angefangener Monat zählt, sagt dir die Pflegekasse.', when: v => v.zeit === '2026' },
+      { id: 'genutzt', label: v => v.zeit === '2026' ? 'Für 2026 schon abgerechnet, in Euro' : 'In diesem Quartal schon genutzt, in Euro', num: true, optional: true, basic: true, hint: 'Weißt du es nicht? Lass das Feld leer. Unten bekommst du den Brief, mit dem du nachfragst.' },
+      { id: 'was', label: 'Was möchtest du tun?', select: [['frage', 'Nach dem Rest fragen'], ['geld', 'Rechnungen einreichen']] },
+      { id: 'name', label: 'Name der pflegebedürftigen Person' },
+      { id: 'adresse', label: 'Anschrift der pflegebedürftigen Person', area: true, hint: 'Straße und Hausnummer, PLZ und Ort' },
+      { id: 'an', label: 'Name und Anschrift der Pflegekasse', area: true, hint: 'Sie gehört zur Krankenkasse der pflegebedürftigen Person.' },
+      { id: 'nummer', label: 'Versichertennummer', optional: true },
+      { id: 'liste', label: 'Welche Rechnungen?', area: true, hint: 'Eine pro Zeile, mit Datum, Anbieter und Betrag.', when: v => v.was === 'geld' },
+      { id: 'summe', label: 'Zusammen in Euro', num: true, when: v => v.was === 'geld' },
+      { id: 'iban', label: 'IBAN für die Erstattung', optional: true, when: v => v.was === 'geld' }],
+    check(v) {
+      const r = relief(v), days = Math.round((r.end - today) / 864e5);
+      if (!r.old && v.grad === '1' && v.vorher === 'nein') return { kind: 'stop', text: 'Wer erst ab 2027 Pflegegrad 1 bekommen hat, hat keinen Anspruch auf den Entlastungsbetrag.' };
+      if (!r.old && v.grad === '1' && today > RELIEF.gradeOne) return { kind: 'stop', text: 'In Pflegegrad 1 gab es den Entlastungsbetrag nur bis zum 30. Juni 2028.' };
+      const months = Number(v.monate), rows = [r.old ? [months === 1 ? '1 Monat zu 131 €' : `${months} Monate zu je 131 €`, euro(r.total)] : ['Betrag im Quartal', euro(r.total)], r.used && ['Schon genutzt', '− ' + euro(r.used)], ['Rechnerisch übrig', r.rest ? euro(r.rest) : '0,00 €', true], ['Nutzbar bis', de(r.end)]].filter(Boolean);
+      if (!r.rest) return { kind: 'info', rows, text: `Rechnerisch ist ${r.old ? 'für 2026' : 'in diesem Quartal'} nichts mehr übrig. Verbindlich rechnet die Pflegekasse.` };
+      const next = r.old && (v.grad === '2' || today < new Date(2027, 0, 1)) ? ' Seit 2027 kommen bis zu 393 € pro Quartal dazu. Davon verfällt der Rest immer am Quartalsende.'.replace('Seit 2027 kommen', quarterOn ? 'Seit 2027 kommen' : 'Ab 2027 kommen') : '';
+      return { kind: days <= 31 ? 'wait' : 'ok', rows, text: `${r.used ? 'Es sind' : 'Es sind höchstens'} noch ${euro(r.rest)} übrig. Nutze das Geld bis zum ${de(r.end)}${days === 0 ? ', das ist heute' : ''}. Danach verfällt es. Reiche Rechnungen möglichst sofort ein.${next} Verbindlich rechnet die Pflegekasse.` };
+    },
+    subject: v => (v.was === 'geld' ? 'Erstattung aus dem Entlastungsbetrag' : 'Stand meines Entlastungsbetrags') + (v.nummer ? `, Versichertennummer ${v.nummer}` : ''),
+    text: v => {
+      const r = relief(v);
+      if (v.was === 'geld') return ['bitte erstatten Sie mir folgende Kosten aus dem Entlastungsbetrag nach § 45b SGB XI:', v.liste.trim(),
+        `Das sind zusammen ${euro(v.summe)}.${r.old ? ' Bitte verrechnen Sie zuerst, was aus dem Jahr 2026 noch übrig ist.' : ''} Überweisen Sie den Betrag bitte ${iban(v.iban)}.`,
+        'Die Rechnungen und Zahlungsnachweise füge ich bei. Falls Sie etwas nicht erstatten, begründen Sie das bitte schriftlich. Teilen Sie mir bitte auch mit, wie viel danach noch übrig ist.'];
+      return ['ich möchte wissen, wie viel von meinem Entlastungsbetrag nach § 45b SGB XI noch übrig ist.',
+        `Bitte teilen Sie mir schriftlich mit:\n1. Wie viel ist ${r.old ? 'aus dem Jahr 2026' : 'in diesem Quartal'} noch nicht verbraucht?\n2. Welche Rechnungen haben Sie ${r.old ? 'seit dem 1. Januar 2026' : 'in diesem Quartal'} verrechnet?\n3. Welche anerkannten Anbieter gibt es in meiner Nähe?`,
+        `${r.old ? 'Das Guthaben aus 2026 möchte ich' : 'Ich möchte es'} bis zum ${de(r.end)} nutzen. Bitte antworten Sie mir deshalb bis zum ${de(new Date(Math.min(addDays(today, 14), r.end)))}.`];
+    }
+  };
+
   const draft = {};
   function letter(kind, quiet) {
     const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse, ...L.init });
@@ -636,7 +700,7 @@
     const rows = {}, isBasic = f => f.date || f.select || f.basic;
     // Erst das Ergebnis, dann die Angaben für den Brief.
     const rest = el('div', { hidden: true }, el('h3', { class: 'gc-sub gc-rest' }, L.message ? 'Für die Nachricht' : L.rest || 'Für den Brief'));
-    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen', pflege: 'Betrag schätzen', defekt: 'Wer ist zuständig?' }[kind] || 'Weiter';
+    const firstLabel = { nebenkosten: 'Frist prüfen', internet: 'Betrag berechnen', zuzahlung: 'Grenze berechnen', pflege: 'Betrag schätzen', defekt: 'Wer ist zuständig?', entlastung: 'Rest berechnen' }[kind] || 'Weiter';
     const go = el('button', { type: 'submit', class: 'btn btn-primary' }, firstLabel);
     L.fields.forEach(f => {
       const id = `f-${f.id}`;
@@ -665,7 +729,7 @@
         if (f.date && val && !parse(val)) return fail(f, 'Bitte ein gültiges Datum eintragen.');
         if (f.past && val && parse(val) > today) return fail(f, 'Das Datum liegt in der Zukunft.');
         if (f.count && val && !/^\d{1,2}$/.test(val)) return fail(f, 'Bitte eine ganze Zahl eintragen.');
-        if (f.num && val && !euro(val)) return fail(f, 'Bitte einen Betrag wie 850 oder 850,50 eintragen.');
+        if (f.num && val && !euro(val) && !(f.optional && /^0+([.,]0+)?$/.test(val))) return fail(f, 'Bitte einen Betrag wie 850 oder 850,50 eintragen.');
         fail(f, !f.optional && !val ? 'Diese Angabe fehlt noch.' : '');
       });
       // Zuerst nur die Daten prüfen: Das Ergebnis soll ohne Name und Anschrift sichtbar sein.
@@ -676,7 +740,7 @@
       if (first) { box.replaceChildren(); unlock(false); first.focus(); return; }
       const res = L.check(v);
       const halt = res.stop || res.kind === 'stop' || res.kind === 'info';
-      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', { class: x[2] && 'strong' }, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text)].filter(Boolean));
+      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', { class: x[2] && 'strong' }, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text), !halt && L.remind && el('div', { class: 'gc-actions' }, reminder(L)), !halt && L.remind && el('p', { class: 'gc-status', id: 'status' })].filter(Boolean));
       unlock(!halt);
       if (halt || !ready) { box.scrollIntoView({ block: 'center' }); return; }
       validate(L.fields);
@@ -686,6 +750,7 @@
     show(form, quiet);
   }
 
+  const reminder = L => el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => calendar(L) }, L.remind.label);
   function preview(kind, res) {
     const L = letters[kind], v = draft[kind];
     const subject = typeof L.subject === 'function' ? L.subject(v) : L.subject;
@@ -695,9 +760,10 @@
     show(el('div', {},
       el('div', { class: 'gc-card no-print' }, el('h2', {}, L.message ? 'Deine Nachricht ist fertig' : L.done || 'Dein Brief ist fertig'),
         el('p', { class: `gc-verdict ${res.kind}` }, res.text),
-        el('p', { class: 'gc-hint' }, L.message ? 'Lies sie durch und schick sie per E-Mail oder über das Kontaktformular des Händlers. Bewahre die Antwort auf.' : L.send || 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
+        el('p', { class: 'gc-hint' }, L.message ? 'Lies sie durch und schick sie per E-Mail oder über das Kontaktformular des Händlers. Bewahre die Antwort auf.' : (typeof L.send === 'function' ? L.send(v) : L.send) || 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
         el('div', { class: 'gc-actions' }, L.message ? el('button', { type: 'button', class: 'btn btn-primary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren') : el('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Drucken oder als PDF speichern'),
           L.message ? el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => window.print() }, 'Drucken') : el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren'),
+          L.remind && reminder(L),
           el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => letter(kind) }, 'Ändern'),
           !tool && el('button', { type: 'button', class: 'linkish', onclick: results }, 'Zurück zum Ergebnis')),
         el('p', { class: 'gc-status', role: 'status', id: 'status' })),
