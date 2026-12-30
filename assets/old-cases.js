@@ -5,7 +5,7 @@
   if (!box) return;
   const HELPERS = {
     'kramurai-router-return-v1': 'Router oder Mietgerät', 'kramurai-tradein-v1': 'Handyverkauf',
-    'kramurai-car-sale-v1': 'Autoverkauf', 'kramurai-return-v1': 'Retoure', 'kramurai-battery-v1': 'Starterbatterie'
+    'kramurai-car-sale-v1': 'Autoverkauf', 'kramurai-return-v1': 'Retoure', 'kramurai-battery-v1': 'Starterbatterie', 'kramurai-repair-v1': 'Reparatur'
   };
   const LABELS = {
     item: 'Gegenstand', party: 'Beteiligte', condition: 'Zustand', accessories: 'Zubehör', shipment: 'Versand', return: 'Rückmeldung', offer: 'Angebot', privacy: 'Daten auf dem Gerät',
@@ -23,6 +23,11 @@
     refund: 'Pfand', refundStatus: 'Stand Pfand', refundDate: 'Pfand erhalten am', issuedDate: 'Ausgestellt am', submittedDate: 'Eingereicht am',
     overall: 'Gesamtansicht', openPackage: 'Offenes Paket', protected: 'Verpackung', closedPackage: 'Geschlossenes Paket', receipt: 'Beleg', displayOn: 'Display', back: 'Rückseite', odometer: 'Kilometerstand', damage: 'Schaden 1', damage2: 'Schaden 2', interior: 'Innenraum',
     beforeOverall: 'Vorher, Gesamtansicht', beforeDetail: 'Vorher, Detail', afterOverall: 'Nachher, Gesamtansicht', afterDetail: 'Nachher, Detail'
+  };
+  // Auswahlfelder standen als Kürzel im Speicher.
+  const VALUES = {
+    vorbereitung: 'In Vorbereitung', abgegeben: 'Abgegeben oder verschickt', zurueck: 'Zurückerhalten', offen: 'Noch offen', unbekannt: 'Noch nicht erfasst', keines: 'Kein Zubehör', liste: 'Siehe Liste',
+    behoben: 'Fehler beim Test nicht mehr aufgetreten', weiterhin: 'Fehler tritt weiterhin auf', teilweise: 'Teilweise behoben oder anderes Problem', vollstaendig: 'Nach eigener Prüfung vollständig', fehlt: 'Es fehlt etwas oder weicht ab'
   };
   // Diese Werte hat ein Helfer beim ersten Öffnen selbst eingetragen. Sie zählen nicht als Eingabe.
   const PRESET = ['', '1', 'Gebrauchte Fahrzeug-Starterbatterie', 'vorbereitung', 'offen', 'unbekannt'];
@@ -72,7 +77,7 @@
 
   async function toHtml(c) {
     const rows = groups(c.state).map(([g, values]) => {
-      const lines = Object.entries(values).filter(([, v]) => v === true || (typeof v === 'string' && v.trim())).map(([k, v]) => `<tr><th>${esc(LABELS[k] || k)}</th><td>${v === true ? 'Ja' : esc(v)}</td></tr>`).join('');
+      const lines = Object.entries(values).filter(([, v]) => v === true || (typeof v === 'string' && v.trim())).map(([k, v]) => `<tr><th>${esc(LABELS[k] || k)}</th><td>${v === true ? 'Ja' : esc(Object.hasOwn(VALUES, v) ? VALUES[v] : v)}</td></tr>`).join('');
       return lines && `<h2>${esc(LABELS[g] || g)}</h2><table>${lines}</table>`;
     }).join('');
     const files = await Promise.all(c.files.map(async f => {
