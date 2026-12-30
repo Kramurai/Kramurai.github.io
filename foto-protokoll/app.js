@@ -25,9 +25,12 @@
       checks: ['Bei der Übergabe erledigt', ['Geld vollständig erhalten', 'Schlüssel übergeben', 'Fahrzeugschein (Teil I) übergeben', 'Fahrzeugbrief (Teil II) übergeben', 'HU-Bericht und Serviceheft übergeben', 'Eigene Konten und Apps vom Auto getrennt']],
       rule: on => (on.includes('Fahrzeugbrief (Teil II) übergeben') && !on.includes('Geld vollständig erhalten') ? 'Gib den Fahrzeugbrief erst heraus, wenn das ganze Geld da ist.' : ''),
       signs: ['Verkäufer', 'Käufer'] },
-    reparatur: { name: 'Reparatur', title: 'Gerät zur Reparatur', sub: 'Zustand bei der Abgabe',
-      groups: [['Angaben', [['geraet', 'Gerät'], ['serie', 'Seriennummer'], ['fehler', 'Was funktioniert nicht?'], ['wann', 'Wann tritt der Fehler auf?'], ['zubehoer', 'Mit abgegebenes Zubehör']]], ['Abgabe', [['betrieb', 'Betrieb'], ['tag', 'Abgegeben am', 'date'], ['auftrag', 'Auftragsnummer'], ['absprache', 'Vereinbarte Arbeiten und Kosten']]]],
-      shots: ['Gerät von vorn und hinten', 'Seriennummer oder Typenschild', 'Sichtbarer Fehler oder Schaden', 'Zubehör bei der Abgabe', 'Abgabebeleg'] },
+    reparatur: { name: 'Reparatur', title: 'Gerät zur Reparatur', sub: 'Abgabe und Rückgabe',
+      groups: [['Gerät', [['geraet', 'Hersteller und Modell'], ['serie', 'Seriennummer'], ['fehler', 'Was funktioniert nicht?'], ['wann', 'Wann tritt der Fehler auf?'], ['schaeden', 'Vorhandene Kratzer oder Schäden']]],
+        ['Abgabe', [['betrieb', 'Werkstatt oder Händler'], ['tag', 'Abgegeben am', 'date'], ['auftrag', 'Auftragsnummer'], ['zubehoer', 'Mit abgegebenes Zubehör'], ['absprache', 'Vereinbarte Arbeiten und Preisgrenze']]],
+        ['Nach der Reparatur', [['zurueck', 'Zurück am', 'date'], ['arbeiten', 'Arbeiten laut Betrieb'], ['test', 'Eigener Test: Ist der Fehler weg?'], ['abweichung', 'Fehlendes Zubehör oder neue Schäden']], 'Das ergänzt du, wenn du das Gerät wieder hast.']],
+      shots: ['Gerät von vorn und hinten', 'Seriennummer oder Typenschild', 'Sichtbarer Fehler oder Schaden', 'Zubehör bei der Abgabe', 'Abgabebeleg', 'Nachher: Gerät und Zubehör', 'Nachher: gleiche Stellen nah'],
+      checks: ['Vor der Abgabe erledigt', ['Daten gesichert', 'SIM-Karte und Speicherkarte entnommen', 'Preisgrenze vereinbart']], checksBefore: 'Nach der Reparatur' },
     mietwagen: { name: 'Mietwagen', title: 'Mietwagen', sub: 'Zustand bei der Übergabe',
       groups: [['Angaben', [['vermieter', 'Vermieter'], ['kennzeichen', 'Kennzeichen'], ['km', 'Kilometerstand und Tankfüllung'], ['ort', 'Ort'], ['tag', 'Tag', 'date'], ['uhrzeit', 'Uhrzeit', 'time']]]],
       shots: ['Vorn und linke Seite', 'Hinten und rechte Seite', 'Dach und Stoßstangen', 'Felgen', 'Vorhandene Schäden nah', 'Innenraum', 'Tankanzeige und Kilometerstand'], signs: ['Mieter', 'Vermieter'] },
@@ -108,7 +111,8 @@
       const set = make('fieldset', 'fp-checks'), warn = make('p', 'gc-verdict wait'), look = () => { warn.textContent = active.rule ? active.rule(done()) : ''; warn.hidden = !warn.textContent; };
       warn.setAttribute('role', 'status');
       set.append(make('legend', '', active.checks[0]), ...active.checks[1].map(t => pick(t, ticked.includes(t), look)), warn);
-      out.push(set);
+      const at = out.findIndex(n => n.className === 'fp-sub' && n.textContent === active.checksBefore);
+      out.splice(at < 0 ? out.length : at, 0, set);
     }
     if (active && active.signs) { const box = make('div', 'fp-sign-pick'); box.append(pick('Felder für zwei Unterschriften ins PDF', signed, () => {}), make('p', 'gc-hint', 'Unterschreib nur, was wirklich stimmt.')); box.querySelector('input').id = 'unterschrift'; out.push(box); }
     $('angaben').replaceChildren(...out);
@@ -213,7 +217,8 @@
     const ticks = make('ul', 'fp-ticks'); ticks.append(...checks.map(t => make('li', '', t)));
     doc.replaceChildren(head, make('h2', '', title), ...(active && active.title !== title ? [make('p', 'fp-under', active.title)] : active ? [make('p', 'fp-under', active.sub)] : []),
       make('p', 'fp-foot', 'Eigene Angaben und Fotos, von Kramurai nicht geprüft. Das Datum oben nennt die Erstellung des Protokolls, nicht den Zeitpunkt der Aufnahmen.' + (active && active.note ? ` ${active.note}` : '')),
-      ...facts().map(([name, rows]) => part(name, sheet(rows))), ...(checks.length ? [part(active.checks[0], ticks)] : []),
+      ...facts().map(([name, rows]) => [name, part(name, sheet(rows))]).concat(checks.length ? [['', part(active.checks[0], ticks)]] : [])
+        .sort((x, y) => (active && active.checksBefore ? (x[0] === active.checksBefore) - (y[0] === active.checksBefore) : 0)).map(x => x[1]),
       ...(notes ? [part('Notizen', make('p', 'fp-notes', notes))] : []), ...(photos.length ? [part(photos.length === 1 ? 'Foto' : 'Fotos', grid)] : []), ...(active && active.signs && $('unterschrift').checked ? [signs(active.signs)] : []));
     return title;
   }
