@@ -23,7 +23,7 @@
   const topics = [
     {
       id: 'pflege', yearEnd: true,
-      title: 'Vertretung in der Pflege abrechnen', gain: `Bis zu 3.539 € für ${Y - 1}`,
+      title: 'Vertretung in der Pflege abrechnen', gain: Y > 2027 ? 'Bis zu 3.000 € pro Jahr' : `Bis zu 3.539 € für ${Y - 1}`,
       deadline: `Vertretungen aus ${Y - 1}: 31.12.${Y}`,
       steps: [
         'Wer einen Angehörigen ab Pflegegrad 2 zu Hause pflegt und sich vertreten lässt, bekommt die Kosten erstattet. Das gilt bei Urlaub und Krankheit, aber auch für einzelne Stunden.',
@@ -498,13 +498,14 @@
   };
 
   // § 39 SGB XI. Ab 2027 gelten neue Beträge, deshalb endet die Auswahl vorerst mit 2026.
-  const CARE = { total: 3539, pay: { 2: 347, 3: 599, 4: 800, 5: 990 } };
-  const careYears = [Y - 1, Y].filter(y => y >= 2025 && y <= 2026);
+  // Ab 2027 ist nur ein Anteil des Jahresbetrags für die Vertretung da (§ 39 Abs. 1 Satz 5 und § 39b SGB XI). Das Pflegegeld steigt zum 01.01.2028.
+  const CARE = { total: 3539, pay: { 2: 347, 3: 599, 4: 800, 5: 990 }, share: { 2: 1100, 3: 1650, 4: 2375, 5: 3000 } };
+  const careYears = [Y - 1, Y].filter(y => y >= 2025 && y <= 2027);
   const round2 = n => Math.round(n * 100) / 100;
   function care(v) {
-    const cost = num(v.kosten), extra = v.wer === 'nah' ? num(v.extra) : 0, used = num(v.schon), cap = v.wer === 'nah' ? 2 * CARE.pay[v.grad] : CARE.total;
-    const room = Math.max(0, round2(CARE.total - used));
-    return { cost, extra, used, cap, room, back: Math.min(room, round2(Math.min(cost, cap) + extra)), end: new Date(Number(v.jahr) + 1, 11, 31) };
+    const cost = num(v.kosten), extra = v.wer === 'nah' ? num(v.extra) : 0, used = num(v.schon), split = v.jahr === '2027', short = split ? num(v.kurz) : 0, top = split ? CARE.share[v.grad] : CARE.total, cap = v.wer === 'nah' ? 2 * CARE.pay[v.grad] : top;
+    const room = Math.max(0, round2(Math.min(top - used, CARE.total - used - short)));
+    return { cost, extra, used, short, split, top, cap, room, back: Math.min(room, round2(Math.min(cost, cap) + extra)), end: new Date(Number(v.jahr) + 1, 11, 31) };
   }
   letters.pflege = {
     title: 'Vertretung in der Pflege abrechnen', rest: 'Für den Antrag', view: 'Antrag ansehen', done: 'Dein Antrag ist fertig',
@@ -516,7 +517,8 @@
       { id: 'wer', label: 'Wer ist eingesprungen?', select: [['fremd', 'Jemand anderes oder ein Pflegedienst'], ['nah', 'Nahe Angehörige oder jemand aus dem Haushalt']], hint: 'Nahe Angehörige sind Eltern, Kinder, Großeltern, Enkel und Geschwister, auch angeheiratet. Alle anderen Verwandten, Freunde und Nachbarn zählen als „jemand anderes“.' },
       { id: 'kosten', label: 'Bezahlt für die Vertretung in Euro', num: true, basic: true, hint: 'Nur was wirklich gezahlt wurde und sich belegen lässt, zum Beispiel mit Quittung oder Überweisung.' },
       { id: 'extra', label: 'Fahrtkosten und Verdienstausfall in Euro', num: true, optional: true, basic: true, hint: 'Nur was die Vertretung nachweisen kann.', when: v => v.wer === 'nah' },
-      { id: 'schon', label: 'Von der Pflegekasse in dem Jahr schon erstattet in Euro', num: true, optional: true, basic: true, hint: 'Für Verhinderungs- und Kurzzeitpflege zusammen.' },
+      { id: 'schon', label: v => v.jahr === '2027' ? '2027 schon für Vertretung erstattet, in Euro' : 'Von der Pflegekasse in dem Jahr schon erstattet in Euro', num: true, optional: true, basic: true, hint: v => v.jahr === '2027' ? 'Von der Pflegekasse, ohne Kurzzeitpflege.' : 'Für Verhinderungs- und Kurzzeitpflege zusammen.' },
+      { id: 'kurz', label: '2027 schon für Kurzzeitpflege genutzt, in Euro', num: true, optional: true, basic: true, when: v => v.jahr === '2027' },
       { id: 'name', label: 'Name der pflegebedürftigen Person' },
       { id: 'adresse', label: 'Anschrift der pflegebedürftigen Person', area: true, hint: 'Straße und Hausnummer, PLZ und Ort' },
       { id: 'an', label: 'Name und Anschrift der Pflegekasse', area: true, hint: 'Sie gehört zur Krankenkasse der pflegebedürftigen Person.' },
@@ -529,14 +531,14 @@
     check(v) {
       if (v.grad === '1') return { kind: 'stop', text: 'Verhinderungspflege gibt es erst ab Pflegegrad 2.' };
       const c = care(v), n = Math.round((c.end - today) / 864e5);
-      if (!c.back) return { kind: 'stop', text: `Der Höchstbetrag von ${euro(CARE.total)} für ${v.jahr} ist schon ausgeschöpft.` };
-      const rows = [['Bezahlt', euro(c.cost)], v.wer === 'nah' && ['Grenze bei nahen Angehörigen', euro(c.cap)], c.extra && ['Fahrtkosten, Verdienstausfall', '+ ' + euro(c.extra)], c.used && ['Noch frei vom Jahresbetrag', euro(c.room)], ['Voraussichtlich zurück', euro(c.back), true]].filter(Boolean);
+      if (!c.back) return { kind: 'stop', text: `Der Höchstbetrag${c.split ? '' : ` von ${euro(CARE.total)}`} für ${v.jahr} ist schon ausgeschöpft.` };
+      const rows = [['Bezahlt', euro(c.cost)], v.wer === 'nah' && ['Grenze bei nahen Angehörigen', euro(c.cap)], c.extra && ['Fahrtkosten, Verdienstausfall', '+ ' + euro(c.extra)], c.split && ['Höchstbetrag für Vertretung', euro(c.top)], (c.used || c.short) && [c.split ? 'Davon noch frei' : 'Noch frei vom Jahresbetrag', euro(c.room)], ['Voraussichtlich zurück', euro(c.back), true]].filter(Boolean);
       return { kind: n <= 31 ? 'wait' : 'ok', rows, text: `Du kannst voraussichtlich ${euro(c.back)} zurückbekommen. Antrag und Belege müssen spätestens am ${de(c.end)} bei der Pflegekasse sein${n === 0 ? ', das ist heute' : n <= 31 ? `, das ist in ${n === 1 ? 'einem Tag' : `${n} Tagen`}` : ''}. Verbindlich rechnet die Pflegekasse.${v.jahr === '2025' ? ' Für Einsätze vor dem 1. Juli 2025 galten strengere Regeln und niedrigere Grenzen.' : ''}` };
     },
     subject: v => `Antrag auf Erstattung der Verhinderungspflege ${v.jahr}` + (v.nummer ? `, Versichertennummer ${v.nummer}` : ''),
     text: v => {
       const c = care(v), one = x => x.trim().replace(/\s*\n\s*/g, ', ');
-      return [`hiermit beantrage ich die Erstattung der Kosten für Verhinderungspflege nach § 39 SGB XI für das Jahr ${v.jahr}. Ich hatte in dieser Zeit Pflegegrad ${v.grad}.`,
+      return [`hiermit beantrage ich die Erstattung der Kosten für Verhinderungspflege nach ${c.split ? '§ 39b' : '§ 39'} SGB XI für das Jahr ${v.jahr}. Ich hatte in dieser Zeit Pflegegrad ${v.grad}.`,
         `Normalerweise pflegt mich zu Hause: ${one(v.pflegt)}.\nGrund der Verhinderung: ${one(v.grund)}.\nVertretung: ${one(v.ersatz)}.\nZeiten: ${one(v.zeiten)}.`.replace(/\.\./g, '.'),
         v.wer === 'nah' ? 'Die Vertretung ist bis zum zweiten Grad mit mir verwandt oder verschwägert oder lebt in meinem Haushalt.' : 'Die Vertretung ist nicht bis zum zweiten Grad mit mir verwandt oder verschwägert und lebt nicht in meinem Haushalt.',
         `Für die Vertretung sind Kosten von ${euro(c.cost)} entstanden${c.extra ? `, dazu Fahrtkosten und Verdienstausfall von ${euro(c.extra)}` : ''}. Die Nachweise füge ich bei. Bitte erstatten Sie mir den Betrag bis zur gesetzlichen Höchstgrenze ${iban(v.iban)}.`,
@@ -711,11 +713,11 @@
       const err = el('p', { class: 'gc-error', id: `${id}-e`, hidden: true });
       input.setAttribute('aria-describedby', f.hint ? `${id}-h ${id}-e` : `${id}-e`);
       input.addEventListener('input', () => { v[f.id] = input.value.trim(); if (f.id === 'name' || f.id === 'adresse') draft[f.id] = v[f.id]; toggle(); });
-      rows[f.id] = el('div', { class: 'gc-field' }, el('label', { for: id }, el('span', {}, text(f.label)), f.optional && el('span', { class: 'gc-opt' }, ' (freiwillig)')), f.hint && el('p', { class: 'gc-hint', id: `${id}-h` }, f.hint), input, err);
+      rows[f.id] = el('div', { class: 'gc-field' }, el('label', { for: id }, el('span', {}, text(f.label)), f.optional && el('span', { class: 'gc-opt' }, ' (freiwillig)')), f.hint && el('p', { class: 'gc-hint', id: `${id}-h` }, text(f.hint)), input, err);
       (isBasic(f) ? form : rest).append(rows[f.id]);
     });
     const active = f => !f.when || f.when(v);
-    const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); if (typeof f.label === 'function') $('label span', rows[f.id]).textContent = f.label(v); });
+    const toggle = () => L.fields.forEach(f => { rows[f.id].hidden = !active(f); if (typeof f.label === 'function') $('label span', rows[f.id]).textContent = f.label(v); if (typeof f.hint === 'function') $('.gc-hint', rows[f.id]).textContent = f.hint(v); });
     toggle();
     const unlock = on => { rest.hidden = !on; go.textContent = on ? (L.message ? 'Nachricht ansehen' : L.view || 'Brief ansehen') : firstLabel; };
     form.append(el('div', { id: 'verdict', role: 'status' }), rest, el('div', { class: 'gc-actions' }, go, !tool && el('button', { type: 'button', class: 'btn btn-secondary', onclick: results }, 'Zurück zum Ergebnis')));
