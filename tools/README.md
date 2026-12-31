@@ -11,7 +11,7 @@ node tools/check_statistics.cjs
 
 - `check_battery_and_lists.cjs`: Batterie-Vordruck, Fotolisten, Handyverkauf mit Antwort ans Portal sowie das Sichern und Löschen alter Vorgänge.
 - `check_page_accessibility.cjs`: Beschriftungen, Bildtexte und Seitenangaben aller Seiten.
-- `check_statistics.cjs`: Statistik nur nach Zustimmung, keine Eingaben in der Übertragung.
+- `check_statistics.cjs`: Statistik nur nach Zustimmung, keine Eingaben in der Übertragung, Kennungen aus geteilten Links (`fbclid` und ähnliche) werden vorher entfernt.
 
 ## Geld-zurück-Check prüfen
 
