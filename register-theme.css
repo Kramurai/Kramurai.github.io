@@ -831,3 +831,6 @@ body.helper-page .helper-site-header .helper-home-link{
 .case-session-notice[hidden]{display:none!important}
 .case-session-notice p{margin:0 0 12px}
 .case-session-notice .btn{max-width:100%;white-space:normal}
+/* Fußzeilen-Links: mindestens 24 px hoch zum Antippen. */
+.footer-links{gap:8px 18px}
+.footer-links a{display:inline-block;padding:4px 0}

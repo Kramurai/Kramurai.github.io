@@ -195,7 +195,7 @@
     },
     {
       id: 'familie',
-      title: 'Kinderzuschlag und Wohngeld', gain: Y >= 2027 ? 'Bis zu 304 € pro Kind im Monat (2027)' : 'Bis zu 297 € pro Kind im Monat',
+      title: 'Kinderzuschlag und Wohngeld', gain: Y >= 2027 ? 'Bis zu rund 300 € pro Kind im Monat' : 'Bis zu 297 € pro Kind im Monat',
       deadline: 'Wohngeld erst ab dem Monat des Antrags',
       steps: [
         'Kinderzuschlag gibt es für Familien, deren Einkommen für sie selbst, aber knapp nicht für die Kinder reicht. Nötig sind mindestens 900 € brutto im Monat, bei Alleinerziehenden 600 €.',
@@ -338,8 +338,10 @@
         { id: 'betrag', label: 'Höhe der Kaution in Euro', optional: true, num: true },
         { id: 'iban', label: 'IBAN für die Rückzahlung', optional: true }],
       check(v) {
-        const d = parse(v.auszug);
-        return addDays(d, 42) > today ? { kind: 'wait', text: `Der Auszug ist noch keine sechs Wochen her. Warte besser bis zum ${de(addDays(d, 42))}, bevor du den Brief verschickst.` } : { kind: 'ok', text: 'Du kannst jetzt zur Abrechnung auffordern. Sind seit dem Auszug noch keine sechs Monate vorbei, darf der Vermieter unter Umständen noch prüfen.' };
+        const d = parse(v.auszug), expired = new Date(d.getFullYear() + 3, 11, 31);
+        if (expired < today) return { kind: 'wait', text: `Der Auszug ist lange her. Dein Anspruch kann seit dem ${de(expired)} verjährt sein. Das hängt davon ab, wann der Vermieter abrechnen musste. Fragen kostet nichts, lass dich aber beraten, zum Beispiel beim Mieterverein.` };
+        if (addMonths(d, 6) < today) return { kind: 'ok', text: `Der Auszug ist mehr als sechs Monate her. Länger braucht ein Vermieter für die Abrechnung meist nicht. Fordere sie jetzt.${Math.round((expired - today) / 864e5) <= 92 ? ` Achtung: Der Anspruch kann schon am ${de(expired)} verjähren. Ein Brief allein stoppt das nicht. Lass dich schnell beraten.` : ''}` };
+        return addDays(d, 42) > today ? { kind: 'wait', text: `Der Auszug ist noch keine sechs Wochen her. Warte besser bis zum ${de(addDays(d, 42))}, bevor du den Brief verschickst.` } : { kind: 'ok', text: 'Du kannst jetzt zur Abrechnung auffordern. Seit dem Auszug sind noch keine sechs Monate vorbei, der Vermieter darf deshalb unter Umständen noch prüfen.' };
       },
       subject: 'Abrechnung und Rückzahlung der Mietkaution',
       text: v => [`ich habe die Wohnung ${v.wohnung.replace(/\s*\n\s*/g, ', ')} am ${de(parse(v.auszug))} übergeben. Die Kaution${euro(v.betrag) ? ` von ${euro(v.betrag)}` : ''} habe ich bisher nicht vollständig zurückerhalten.`,
@@ -409,7 +411,7 @@
     subject: v => 'Entschädigung wegen Ausfall meines Anschlusses' + (v.kunde ? `, Nummer ${v.kunde}` : ''),
     text: v => {
       const o = outage(v), days = n => n === 1 ? '1 Tag' : `${n} Tage`;
-      const parts = [o.a && `${days(o.a)} zu je ${euro(o.low)} (dritter und vierter Tag)`, o.b && `${days(o.b)} zu je ${euro(o.high)} (ab dem fünften Tag)`, o.visits && `${o.visits === 1 ? '1 versäumter Termin' : `${o.visits} versäumte Termine`} zu je ${euro(o.high)}`].filter(Boolean);
+      const parts = [o.a && (o.a === 1 ? `1 Tag zu ${euro(o.low)} (dritter Tag)` : `2 Tage zu je ${euro(o.low)} (dritter und vierter Tag)`), o.b && `${days(o.b)} zu ${o.b === 1 ? '' : 'je '}${euro(o.high)} (ab dem fünften Tag)`, o.visits && `${o.visits === 1 ? '1 versäumter Termin zu' : `${o.visits} versäumte Termine zu je`} ${euro(o.high)}`].filter(Boolean);
       return [`ich habe Ihnen am ${de(parse(v.gemeldet))} eine Störung gemeldet.${o.a ? ` Mein Anschluss war ${v.behoben ? `danach bis einschließlich ${de(o.last)}` : 'seitdem'} vollständig ausgefallen.` : ''}${o.visits ? ' Einen vereinbarten Technikertermin haben Sie nicht eingehalten.'.replace('Einen vereinbarten Technikertermin', o.visits === 1 ? 'Einen vereinbarten Technikertermin' : 'Mehrere vereinbarte Technikertermine') : ''}`,
         `Nach § 58 TKG verlange ich dafür ${euro(o.sum)}. Der Betrag setzt sich so zusammen: ${parts.join(', ')}.`,
         `Bitte schreiben Sie mir den Betrag bis zum ${de(addDays(today, 14))} gut oder zahlen Sie ihn aus.${v.behoben || !o.a ? '' : ' Weitere Ausfalltage kommen hinzu. Bitte beheben Sie die Störung umgehend.'}`];
@@ -452,9 +454,10 @@
   const L_g = letters.gutschein;
 
   // § 62 SGB V: Freibetrag Partner = 15 % der Bezugsgröße, Kind = Freibeträge nach § 32 Abs. 6 EStG. Jedes Jahr ergänzen.
+  // 2027, Kind: AOK und TK rechnen mit 10.056 €. Das Einkommensteuerreformgesetz war am 31.12.2026 noch nicht beschlossen, bis dahin gelten 9.756 €. „offen“ entfernen, wenn es im Bundesgesetzblatt steht.
   const COPAY = {
     2026: { partner: 7119, kind: 9756, regel: 563 * 12 },
-    2027: { partner: 7434, kind: 10056, regel: 563 * 12 }
+    2027: { partner: 7434, kind: 10056, regel: 563 * 12, offen: 9756 }
   };
   const copayYears = Object.keys(COPAY).map(Number).filter(y => y <= Y + 1 && y >= Y - 4).sort((a, b) => b - a);
   const copayDefault = String(copayYears.includes(today.getMonth() < 6 ? Y - 1 : Y) ? (today.getMonth() < 6 ? Y - 1 : Y) : copayYears[0]);
@@ -485,7 +488,7 @@
       const rows = v.sozial === 'ja' ? [[`Regelsatz für ein Jahr`, euro(c.base)]] : [['Bruttoeinnahmen', euro(c.base)], c.minusP && ['Freibetrag Partner', '− ' + euro(c.minusP)], c.minusK && [c.kids === 1 ? 'Freibetrag für 1 Kind' : `Freibetrag für ${c.kids} Kinder`, '− ' + euro(c.minusK)], (c.minusP || c.minusK) && ['Bleibt', euro0(c.rest)]].filter(Boolean);
       rows.push([`Deine Grenze (${c.pct} %)`, euro0(c.limit), true]);
       if (c.paid) rows.push(['Gezahlt', euro(c.paid), true]);
-      const own = 'Verbindlich rechnet deine Krankenkasse.';
+      const own = `${COPAY[v.jahr].offen && c.minusK ? `Der Freibetrag pro Kind für ${y} ist noch nicht endgültig. Bleibt es bei ${euro(COPAY[v.jahr].offen)}, liegt die Grenze um bis zu ${euro(c.kids * (COPAY[v.jahr].kind - COPAY[v.jahr].offen) * c.pct / 100)} höher. ` : ''}Verbindlich rechnet deine Krankenkasse.`;
       if (!c.limit) return { kind: 'info', rows, text: `Nach den Freibeträgen bleibt rechnerisch nichts übrig. Frag deine Krankenkasse nach der Befreiung für ${y}. ${own}` };
       if (c.paid && c.back > 0) return { kind: 'ok', rows, text: y > Y ? `Deine Grenze für ${y} liegt bei ${euro(c.limit)}. Mit ${euro(c.paid)} wärst du ${euro(c.back)} darüber. Stell den Antrag, sobald du die Grenze erreicht hast.` : `Du hast ${euro(c.back)} mehr gezahlt als nötig. Dieses Geld kannst du dir für ${y} zurückholen. ${own}`, stop: y > Y };
       if (c.paid && !c.back) return { kind: 'info', rows, text: `Du hast deine Grenze für ${y} genau erreicht.${y >= Y ? ' Beantrage jetzt die Befreiung für den Rest des Jahres.' : ' Eine Erstattung gibt es deshalb nicht.'} ${own}` };
@@ -507,12 +510,12 @@
   const careYears = [Y - 1, Y].filter(y => y >= 2025 && y <= 2027);
   const round2 = n => Math.round(n * 100) / 100;
   function care(v) {
-    const cost = num(v.kosten), extra = v.wer === 'nah' ? num(v.extra) : 0, used = num(v.schon), split = v.jahr === '2027', short = split ? num(v.kurz) : 0, top = split ? CARE.share[v.grad] : CARE.total, cap = v.wer === 'nah' ? 2 * CARE.pay[v.grad] : top;
+    const cost = num(v.kosten), extra = v.wer === 'nah' ? num(v.extra) : 0, used = num(v.schon), split = v.jahr === '2027', short = split ? num(v.kurz) : 0, top = split ? CARE.share[v.grad] : CARE.total, near = v.wer === 'nah' ? Math.min(used, num(v.nahe)) : 0, cap = v.wer === 'nah' ? Math.max(0, round2(2 * CARE.pay[v.grad] - near)) : top;
     const room = Math.max(0, round2(Math.min(top - used, CARE.total - used - short)));
-    return { cost, extra, used, short, split, top, cap, room, back: Math.min(room, round2(Math.min(cost, cap) + extra)), end: new Date(Number(v.jahr) + 1, 11, 31) };
+    return { cost, extra, used, near, short, split, top, cap, room, back: Math.min(room, round2(Math.min(cost, cap) + extra)), end: new Date(Number(v.jahr) + 1, 11, 31) };
   }
   letters.pflege = {
-    title: 'Vertretung in der Pflege abrechnen', rest: 'Für den Antrag', view: 'Antrag ansehen', done: 'Dein Antrag ist fertig',
+    who: 'care', title: 'Vertretung in der Pflege abrechnen', rest: 'Für den Antrag', view: 'Antrag ansehen', done: 'Dein Antrag ist fertig',
     init: { jahr: String(careYears[0]), grad: '2', wer: 'fremd' },
     get send() { return `Unterschreiben und die Belege beilegen. Am sichersten ist das Online-Portal oder die App der Pflegekasse, ein Fax mit Sendebericht oder die persönliche Abgabe. Lass dir den Eingang bestätigen.${daysLeft <= 7 ? ' Ein Brief kommt vor Silvester vielleicht nicht mehr rechtzeitig an.' : ''}`; },
     fields: [
@@ -522,6 +525,7 @@
       { id: 'kosten', label: 'Bezahlt für die Vertretung in Euro', num: true, basic: true, hint: 'Nur was wirklich gezahlt wurde und sich belegen lässt, zum Beispiel mit Quittung oder Überweisung.' },
       { id: 'extra', label: 'Fahrtkosten und Verdienstausfall in Euro', num: true, optional: true, basic: true, hint: 'Nur was die Vertretung nachweisen kann.', when: v => v.wer === 'nah' },
       { id: 'schon', label: v => v.jahr === '2027' ? '2027 schon für Vertretung erstattet, in Euro' : 'Von der Pflegekasse in dem Jahr schon erstattet in Euro', num: true, optional: true, basic: true, hint: v => v.jahr === '2027' ? 'Von der Pflegekasse, ohne Kurzzeitpflege.' : 'Für Verhinderungs- und Kurzzeitpflege zusammen.' },
+      { id: 'nahe', label: 'Davon für nahe Angehörige, in Euro', num: true, optional: true, basic: true, hint: 'Ohne Fahrtkosten und Verdienstausfall. Die Grenze für nahe Angehörige gilt für das ganze Jahr zusammen.', when: v => v.wer === 'nah' && num(v.schon) > 0 },
       { id: 'kurz', label: '2027 schon für Kurzzeitpflege genutzt, in Euro', num: true, optional: true, basic: true, when: v => v.jahr === '2027' },
       { id: 'name', label: 'Name der pflegebedürftigen Person' },
       { id: 'adresse', label: 'Anschrift der pflegebedürftigen Person', area: true, hint: 'Straße und Hausnummer, PLZ und Ort' },
@@ -535,9 +539,9 @@
     check(v) {
       if (v.grad === '1') return { kind: 'stop', text: 'Verhinderungspflege gibt es erst ab Pflegegrad 2.' };
       const c = care(v), n = Math.round((c.end - today) / 864e5);
-      if (!c.back) return { kind: 'stop', text: `Der Höchstbetrag${c.split ? '' : ` von ${euro(CARE.total)}`} für ${v.jahr} ist schon ausgeschöpft.` };
-      const rows = [['Bezahlt', euro(c.cost)], v.wer === 'nah' && ['Grenze bei nahen Angehörigen', euro(c.cap)], c.extra && ['Fahrtkosten, Verdienstausfall', '+ ' + euro(c.extra)], c.split && ['Höchstbetrag für Vertretung', euro(c.top)], (c.used || c.short) && [c.split ? 'Davon noch frei' : 'Noch frei vom Jahresbetrag', euro(c.room)], ['Voraussichtlich zurück', euro(c.back), true]].filter(Boolean);
-      return { kind: n <= 31 ? 'wait' : 'ok', rows, text: `Du kannst voraussichtlich ${euro(c.back)} zurückbekommen. Antrag und Belege müssen spätestens am ${de(c.end)} bei der Pflegekasse sein${n === 0 ? ', das ist heute' : n <= 31 ? `, das ist in ${n === 1 ? 'einem Tag' : `${n} Tagen`}` : ''}. Verbindlich rechnet die Pflegekasse.${v.jahr === '2025' ? ' Für Einsätze vor dem 1. Juli 2025 galten strengere Regeln und niedrigere Grenzen.' : ''}` };
+      if (!c.back) return { kind: 'stop', text: c.room && !c.cap ? `Die Grenze für nahe Angehörige ist für ${v.jahr} schon ausgeschöpft. Fahrtkosten und Verdienstausfall kannst du mit Nachweis noch einreichen.` : `Der Höchstbetrag${c.split ? '' : ` von ${euro(CARE.total)}`} für ${v.jahr} ist schon ausgeschöpft.` };
+      const rows = [['Bezahlt', euro(c.cost)], v.wer === 'nah' && [c.near ? 'Rest der Grenze für nahe Angehörige' : 'Grenze bei nahen Angehörigen', c.cap ? euro(c.cap) : '0,00 €'], c.extra && ['Fahrtkosten, Verdienstausfall', '+ ' + euro(c.extra)], c.split && ['Höchstbetrag für Vertretung', euro(c.top)], (c.used || c.short) && [c.split ? 'Davon noch frei' : 'Noch frei vom Jahresbetrag', euro(c.room)], ['Voraussichtlich zurück', euro(c.back), true]].filter(Boolean);
+      return { kind: n <= 31 ? 'wait' : 'ok', rows, text: `Du kannst voraussichtlich ${euro(c.back)} zurückbekommen. Antrag und Belege müssen spätestens am ${de(c.end)} bei der Pflegekasse sein${n === 0 ? ', das ist heute' : n <= 31 ? `, das ist in ${n === 1 ? 'einem Tag' : `${n} Tagen`}` : ''}. Verbindlich rechnet die Pflegekasse.${v.wer === 'nah' && c.used && !c.near ? ' War vom schon Erstatteten etwas für nahe Angehörige? Dann trag es oben ein, sonst ist der Betrag zu hoch.' : ''}${v.jahr === '2025' ? ' Für Einsätze vor dem 1. Juli 2025 galten strengere Regeln und niedrigere Grenzen.' : ''}` };
     },
     subject: v => `Antrag auf Erstattung der Verhinderungspflege ${v.jahr}` + (v.nummer ? `, Versichertennummer ${v.nummer}` : ''),
     text: v => {
@@ -655,7 +659,7 @@
   }
   const reliefTimes = [restOpen && ['2026', 'Rest aus 2026'], quarterOn && ['quartal', `Dieses Quartal, bis ${de(quarterEnd)}`]].filter(Boolean);
   letters.entlastung = {
-    id: 'entlastungsbetrag', title: 'Wie viel ist noch übrig?', init: { zeit: reliefTimes[0][0], grad: '2', vorher: 'ja', monate: '12', was: 'frage' },
+    id: 'entlastungsbetrag', who: 'care', remindIf: v => v.zeit === '2026', title: 'Wie viel ist noch übrig?', init: { zeit: reliefTimes[0][0], grad: '2', vorher: 'ja', monate: '12', was: 'frage' },
     get remind() {
       if (!restOpen || today >= new Date(2027, 5, 1)) return null;
       const early = today < new Date(2027, 3, 1);
@@ -693,13 +697,15 @@
         'Die Rechnungen und Zahlungsnachweise füge ich bei. Falls Sie etwas nicht erstatten, begründen Sie das bitte schriftlich. Teilen Sie mir bitte auch mit, wie viel danach noch übrig ist.'];
       return ['ich möchte wissen, wie viel von meinem Entlastungsbetrag nach § 45b SGB XI noch übrig ist.',
         `Bitte teilen Sie mir schriftlich mit:\n1. Wie viel ist ${r.old ? 'aus dem Jahr 2026' : 'in diesem Quartal'} noch nicht verbraucht?\n2. Welche Rechnungen haben Sie ${r.old ? 'seit dem 1. Januar 2026' : 'in diesem Quartal'} verrechnet?\n3. Welche anerkannten Anbieter gibt es in meiner Nähe?`,
-        `${r.old ? 'Das Guthaben aus 2026 möchte ich' : 'Ich möchte es'} bis zum ${de(r.end)} nutzen. Bitte antworten Sie mir deshalb bis zum ${de(new Date(Math.min(addDays(today, 14), r.end)))}.`];
+        `${r.old ? 'Das Guthaben aus 2026 möchte ich' : 'Den Betrag möchte ich'} bis zum ${de(r.end)} nutzen. Bitte antworten Sie mir deshalb bis zum ${de(new Date(Math.min(addDays(today, 14), r.end)))}.`];
     }
   };
 
   const draft = {};
+  // In den Pflege-Briefen steht die pflegebedürftige Person. Ihr Name darf nicht mit dem eigenen vermischt werden.
+  const known = { me: {}, care: {} };
   function letter(kind, quiet) {
-    const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', name: draft.name, adresse: draft.adresse, ...L.init });
+    const L = letters[kind], v = draft[kind] || (draft[kind] = { was: 'rechnung', ...known[L.who || 'me'], ...L.init }), remindNow = () => L.remind && (!L.remindIf || L.remindIf(v));
     const form = el('form', { class: 'gc-card', novalidate: true },
       el('h2', {}, L.title), el('p', { class: 'gc-hint' }, 'Deine Angaben bleiben in diesem Tab und werden nicht gespeichert.'));
     const text = x => typeof x === 'function' ? x(v) : x;
@@ -716,7 +722,7 @@
       if (!f.select) input.value = v[f.id] || '';
       const err = el('p', { class: 'gc-error', id: `${id}-e`, hidden: true });
       input.setAttribute('aria-describedby', f.hint ? `${id}-h ${id}-e` : `${id}-e`);
-      input.addEventListener('input', () => { v[f.id] = input.value.trim(); if (f.id === 'name' || f.id === 'adresse') draft[f.id] = v[f.id]; toggle(); });
+      input.addEventListener('input', () => { v[f.id] = input.value.trim(); if (f.id === 'name' || f.id === 'adresse') known[L.who || 'me'][f.id] = v[f.id]; toggle(); });
       rows[f.id] = el('div', { class: 'gc-field' }, el('label', { for: id }, el('span', {}, text(f.label)), f.optional && el('span', { class: 'gc-opt' }, ' (freiwillig)')), f.hint && el('p', { class: 'gc-hint', id: `${id}-h` }, text(f.hint)), input, err);
       (isBasic(f) ? form : rest).append(rows[f.id]);
     });
@@ -746,7 +752,7 @@
       if (first) { box.replaceChildren(); unlock(false); first.focus(); return; }
       const res = L.check(v);
       const halt = res.stop || res.kind === 'stop' || res.kind === 'info';
-      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', { class: x[2] && 'strong' }, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text), !halt && L.remind && el('div', { class: 'gc-actions' }, reminder(L)), !halt && L.remind && el('p', { class: 'gc-status', id: 'status' })].filter(Boolean));
+      box.replaceChildren(...[res.rows && el('dl', { class: 'gc-sum' }, ...res.rows.map(x => el('div', { class: x[2] && 'strong' }, el('dt', {}, x[0]), el('dd', {}, x[1])))), el('p', { class: `gc-verdict ${res.kind}` }, res.text), !halt && remindNow() && el('div', { class: 'gc-actions' }, reminder(L)), !halt && remindNow() && el('p', { class: 'gc-status', id: 'status' })].filter(Boolean));
       unlock(!halt);
       if (halt || !ready) { box.scrollIntoView({ block: 'center' }); return; }
       validate(L.fields);
@@ -769,7 +775,7 @@
         el('p', { class: 'gc-hint' }, L.message ? 'Lies sie durch und schick sie per E-Mail oder über das Kontaktformular des Händlers. Bewahre die Antwort auf.' : (typeof L.send === 'function' ? L.send(v) : L.send) || 'Lies ihn vor dem Abschicken durch. Bei wichtigen Fristen am besten per Einschreiben oder mit Lesebestätigung senden.'),
         el('div', { class: 'gc-actions' }, L.message ? el('button', { type: 'button', class: 'btn btn-primary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren') : el('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Drucken oder als PDF speichern'),
           L.message ? el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => window.print() }, 'Drucken') : el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => copy(full, 'Text kopiert.') }, 'Text kopieren'),
-          L.remind && reminder(L),
+          L.remind && (!L.remindIf || L.remindIf(v)) && reminder(L),
           el('button', { type: 'button', class: 'btn btn-secondary', onclick: () => letter(kind) }, 'Ändern'),
           !tool && el('button', { type: 'button', class: 'linkish', onclick: results }, 'Zurück zum Ergebnis')),
         el('p', { class: 'gc-status', role: 'status', id: 'status' })),
