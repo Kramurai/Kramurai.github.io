@@ -23,7 +23,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
   const who={name:'Erika Beispiel',adresse:'Testweg 1\n12345 Musterstadt',an:'Vermietung Test\nProbeweg 2\n12345 Musterstadt'};
 
   // Fristen hängen am Kalenderjahr
-  for(const [day,g,s,banner] of [['2026-12-27','2023','2022',/Nur noch 4 Tage/],['2026-12-31','2023','2022',/Heute ist der letzte Tag/],['2027-01-01','2024','2023',null],['2027-12-01','2024','2023',/Nur noch 30 Tage/]]){
+  for(const [day,g,s,banner] of [['2026-12-27','2023','2022',/Nur noch 4 Tage/],['2026-12-31','2023','2022',/Heute ist der letzte Tag/],['2027-01-01','2024','2023',/Kalenderjahr 2025 erst im Januar/],['2027-02-01','2024','2023',null],['2027-12-01','2024','2023',/Nur noch 30 Tage/]]){
     const p=await open(day);const vis=await p.locator('#jahresende').isVisible();assert.equal(vis,!!banner,day);if(banner)assert.match(await p.locator('#jahresende').innerText(),banner);
     await ask(p);assert.equal(await p.locator('.gc-result').count(),16);
     const t=await p.locator('.gc-results').innerText();assert(t.includes(`Gutscheine aus ${g}: 31.12.${day.slice(0,4)}`),t);assert(t.includes(`Freiwillige Erklärung für ${s}: 31.12.${day.slice(0,4)}`));
@@ -194,6 +194,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
   // Steuer: Hinweis nur kurz vor Fristende, keine Provisionslinks; Nebenkosten-Erinnerung
   { let p=await open('2026-12-28');await ask(p,['steuer']);let t=await p.locator('.gc-result').innerText();for(const x of ['Für 2023 bis 2025','Für 2022 ist das jetzt sehr knapp','Wir bekommen für diese Links nichts'])assert(t.includes(x),x);for(const h of await p.locator('.gc-links a').evaluateAll(a=>a.map(x=>x.href)))assert(!h.includes('?')&&!h.includes('#'),h);await p.context().close();
     p=await open('2027-03-01');await ask(p,['steuer']);t=await p.locator('.gc-result').innerText();assert(!t.includes('sehr knapp')&&t.includes('Für 2024 bis 2026'));await p.context().close();
+    p=await open('2027-01-08');await ask(p,['nebenkosten','heizung','zuzahlung']);t=await p.locator('.gc-results').innerText();assert(!t.includes('Lass dich am 1. Januar'));assert.equal(await p.getByRole('button',{name:'Erinnerung am 1. Januar'}).count(),0);const all=await p.locator('.gc-results').textContent();for(const x of ['Kalenderjahr 2025 erst jetzt? Die Frist endete am 31.12.2026','müssen seit dem 1. Januar 2027','Seit 2027 sind die Zuzahlungen'])assert(all.includes(x),x);await p.context().close();
     p=await open('2026-12-28');await ask(p,['nebenkosten']);const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Erinnerung am 1. Januar'}).click()]);const ics=fs.readFileSync(await d.path(),'utf8');for(const x of ['DTSTART;VALUE=DATE:20270101','DTEND;VALUE=DATE:20270102','Nebenkostenabrechnung 2025','TRIGGER:PT10H'])assert(ics.includes(x),x+ics);await p.context().close();results.push('steuer-und-erinnerung'); }
 
   // Kalender und Links

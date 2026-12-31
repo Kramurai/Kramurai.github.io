@@ -16,6 +16,8 @@
   const daysLeft = Math.round((yearEnd - today) / 864e5);
   const left = daysLeft === 0 ? 'heute letzter Tag' : daysLeft === 1 ? 'noch 1 Tag' : `noch ${daysLeft} Tage`;
 
+  const firstHalf = today.getMonth() < 6;
+
   const LAW = 'https://www.gesetze-im-internet.de/';
   // Entlastungsbetrag: Reste aus 2026 bis 30.06.2027, seit 2027 je Quartal ohne Übertragung (§ 45b SGB XI, BGBl. 2026 I Nr. 438).
   const RELIEF = { month: 131, quarter: 393, until: new Date(2027, 5, 30), gradeOne: new Date(2028, 5, 30) };
@@ -85,10 +87,11 @@
       steps: [
         'Die Abrechnung muss spätestens zwölf Monate nach Ende des Abrechnungszeitraums bei dir sein.',
         'Kam sie später, kann der Vermieter in der Regel keine Nachzahlung mehr verlangen. Ein Guthaben steht dir trotzdem zu.',
-        `Noch keine Abrechnung für das Kalenderjahr ${Y - 1}? Kommt sie erst ${Y + 1}, musst du in der Regel nichts nachzahlen. Lass dich am 1. Januar erinnern und schau dann nach.`,
+        firstHalf ? `Kommt die Abrechnung für das Kalenderjahr ${Y - 2} erst jetzt? Die Frist endete am 31.12.${Y - 1}. Du musst in der Regel nichts nachzahlen.`
+          : `Noch keine Abrechnung für das Kalenderjahr ${Y - 1}? Kommt sie erst ${Y + 1}, musst du in der Regel nichts nachzahlen. Lass dich am 1. Januar erinnern und schau dann nach.`,
         'Schon eine Abrechnung da? Trag zwei Daten ein. Du siehst sofort, ob sie zu spät kam.'
       ],
-      remind: { date: [Y + 1, 1, 1], label: 'Erinnerung am 1. Januar', title: `Nachsehen: Ist die Nebenkostenabrechnung ${Y - 1} da?`, text: `Kam sie erst nach dem 31.12.${Y}, musst du in der Regel nichts nachzahlen. Prüfen: https://kramurai.github.io/nebenkosten-frist/` },
+      remind: !firstHalf && { date: [Y + 1, 1, 1], label: 'Erinnerung am 1. Januar', title: `Nachsehen: Ist die Nebenkostenabrechnung ${Y - 1} da?`, text: `Kam sie erst nach dem 31.12.${Y}, musst du in der Regel nichts nachzahlen. Prüfen: https://kramurai.github.io/nebenkosten-frist/` },
       note: 'Ausnahme: Der Vermieter hat die Verspätung nicht zu vertreten. Nicht gezahlte Vorauszahlungen kann er weiter verlangen.',
       source: ['§ 556 BGB', LAW + 'bgb/__556.html'], letter: 'nebenkosten'
     },
@@ -109,7 +112,7 @@
       deadline: 'Bis zu 4 Jahre rückwirkend',
       steps: [
         'Mehr als 2 % des jährlichen Familien-Bruttoeinkommens musst du nicht zuzahlen, bei anerkannter chronischer Krankheit 1 %. Freibeträge für Partner und Kinder senken die Grenze.',
-        'Ab 2027 steigen die Zuzahlungen um die Hälfte, bei Medikamenten auf 7,50 bis 15 €. Die Grenze erreichst du damit schneller.',
+        `${Y < 2027 ? 'Ab 2027 steigen die Zuzahlungen um die Hälfte, bei Medikamenten auf' : 'Seit 2027 sind die Zuzahlungen um die Hälfte höher, bei Medikamenten sind es'} 7,50 bis 15 €. Die Grenze erreichst du damit schneller.`,
         'Belege sammeln. Viele Apotheken drucken dir eine Jahresübersicht aus.',
         'Bei deiner Krankenkasse den Antrag auf Zuzahlungsbefreiung oder Erstattung stellen. Sie meldet sich nicht von selbst.'
       ],
@@ -158,8 +161,9 @@
       title: 'Heizkosten kürzen', gain: '3 % der Heizkosten',
       deadline: 'Umrüstpflicht bis 31.12.2026',
       steps: [
-        'Zähler und Heizkostenverteiler müssen bis Ende 2026 aus der Ferne ablesbar sein.',
-        'Fehlt das danach ohne anerkannten Grund, darfst du deinen Anteil an den Heiz- und Warmwasserkosten um 3 % kürzen.',
+        `Zähler und Heizkostenverteiler ${Y < 2027 ? 'müssen bis Ende 2026 aus der Ferne ablesbar sein' : 'müssen seit dem 1. Januar 2027 aus der Ferne ablesbar sein'}. Fehlt das ohne anerkannten Grund, darfst du deinen Anteil an den Heiz- und Warmwasserkosten um 3 % kürzen.`,
+        'Das betrifft meist erst die Abrechnung für 2027, und die kommt in der Regel 2028.',
+        'Sind deine Geräte schon fernablesbar? Dann muss dir der Vermieter jeden Monat deinen Verbrauch mitteilen. Tut er das nicht, darfst du ebenfalls um 3 % kürzen.',
         'Frage den Vermieter zuerst, ob die Umrüstung schon beauftragt ist.'
       ],
       note: 'Ausnahmen gibt es, wenn die Umrüstung technisch nicht möglich oder unverhältnismäßig aufwendig ist.',
@@ -179,7 +183,7 @@
     },
     {
       id: 'rundfunk',
-      title: 'Rundfunkbeitrag', gain: '18,36 € pro Monat (Stand 2026)',
+      title: 'Rundfunkbeitrag', gain: '18,36 € pro Monat',
       deadline: 'Bis zu 3 Jahre rückwirkend',
       steps: [
         'Befreien lassen kannst du dich zum Beispiel mit Grundsicherung, Sozialhilfe oder mit BAföG, wenn du nicht bei deinen Eltern wohnst.',
@@ -797,6 +801,10 @@
     banner.hidden = false;
     banner.append(el('strong', {}, daysLeft === 0 ? 'Heute ist der letzte Tag: ' : daysLeft === 1 ? 'Nur noch 1 Tag: ' : `Nur noch ${daysLeft} Tage: `),
       `Am 31.12.${Y} enden Fristen für Gutscheine und Flüge aus ${Y - 3} und für die freiwillige Steuererklärung ${Y - 4}. Auch die Vertretung in der Pflege aus ${Y - 1} muss bis dahin abgerechnet sein.`);
+  } else if (banner && today.getMonth() === 0) {
+    banner.hidden = false;
+    banner.append(el('strong', {}, 'Jetzt wichtig: '), `Kommt deine Nebenkostenabrechnung für das Kalenderjahr ${Y - 2} erst im Januar, musst du in der Regel nichts nachzahlen. `,
+      el('a', { href: '/nebenkosten-frist/' }, 'Frist prüfen'));
   }
   window.addEventListener('beforeunload', e => { if (Object.values(draft).some(d => d && d.an)) e.preventDefault(); });
 })();
