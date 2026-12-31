@@ -15,6 +15,22 @@
     || navigator.doNotTrack === '1' || window.doNotTrack === '1';
   let sent = false, loading = false, trackerScript;
 
+  // Netzwerke hängen Kennungen an geteilte Links. Sie werden aus der Adresse entfernt und nie übertragen.
+  const LINK_IDS = ['fbclid', 'igsh', 'igshid', 'ttclid', 'gclid', 'gbraid', 'wbraid', 'msclkid', 'epik', 'srsltid'];
+  const BIO_LINK = { utm_source: 'ig', utm_medium: 'social', utm_content: 'link_in_bio' };
+  function cleanAddress() {
+    if (!location.search) return;
+    try {
+      const pairs = new URLSearchParams(location.search), before = [...pairs].length;
+      LINK_IDS.forEach(key => pairs.delete(key));
+      if (Object.entries(BIO_LINK).every(([key, value]) => pairs.getAll(key).length === 1 && pairs.get(key) === value)) Object.keys(BIO_LINK).forEach(key => pairs.delete(key));
+      if ([...pairs].length === before) return;
+      const rest = pairs.toString();
+      history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
+    } catch (_) { /* Dann bleibt die Adresse, wie sie ist, und der Aufruf wird nicht gezählt. */ }
+  }
+  cleanAddress();
+
   function safeUrlContext() {
     // Allow only the fixed Pinterest link values documented in the privacy notice.
     if (location.search) {

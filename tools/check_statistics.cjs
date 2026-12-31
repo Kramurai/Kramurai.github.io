@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),path=require('path')
 const root=path.resolve(__dirname,'..'),out=fs.mkdtempSync(path.join(os.tmpdir(),'kramurai-statistics-'));
 const origin='https://kramurai.github.io',key='kramurai-statistics-v1';
 const vendor='beTracker={t:function(a){a.u=document.location.href;a.bw=window.innerWidth;a.bh=window.innerHeight;if(document.referrer)a.ref=document.referrer;var q=[];for(var k in a)q.push(encodeURIComponent(k)+"="+encodeURIComponent(a[k]));(new Image).src="https://tracker.metricool.com/c3po.jpg?"+q.join("&")}};';
-const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trade-in-dokumentieren/','/autoverkauf-dokumentieren/','/reparatur-dokumentieren/','/entsorgungsnachweis-starterbatterie/','/foto-protokoll/','/impressum/','/datenschutz/'];
+const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trade-in-dokumentieren/','/autoverkauf-dokumentieren/','/reparatur-dokumentieren/','/entsorgungsnachweis-starterbatterie/','/foto-protokoll/','/geld-zurueck-check/','/nebenkosten-frist/','/kaution-zurueckfordern/','/internet-ausfall-entschaedigung/','/zuzahlungsbefreiung-rechner/','/verhinderungspflege-abrechnen/','/entlastungsbetrag-rest/','/geraet-defekt/','/impressum/','/datenschutz/'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  const results=[];
@@ -78,6 +78,13 @@ const routes=['/','/retoure-dokumentieren/','/router-zurueckgeben/','/handy-trad
  });
  await check('withdrawal while tracker script is loading',async()=>{
   const s=await session({slow:true});try{await s.p.goto(origin);await s.p.getByRole('button',{name:'Statistik erlauben',exact:true}).click();await s.p.locator('.statistics-settings').click();await s.p.getByRole('button',{name:'Ohne Statistik',exact:true}).click();s.release();await s.p.waitForTimeout(200);assert.equal(s.pixels().length,0);}finally{s.release();await s.context.close();}
+ });
+ for(const q of ['?fbclid=PRIVATE_TEST_ID','?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PRIVATE_TEST_ID','?igsh=PRIVATE_TEST_ID','?ttclid=PRIVATE_TEST_ID&gclid=PRIVATE_TEST_ID'])await check('network link ids removed before counting '+q.slice(0,24),async()=>{
+  const s=await session({choice:'allow',referrer:'https://l.facebook.com/'});try{await s.p.goto(origin+'/nebenkosten-frist/'+q);await s.p.waitForFunction(()=>window.beTracker);await s.p.waitForTimeout(100);assert.equal(s.pixels().length,1);assert.equal(s.pixels()[0].searchParams.get('u'),origin+'/nebenkosten-frist/');assert(!s.pixels()[0].href.includes('PRIVATE_TEST_'));assert.equal(s.p.url(),origin+'/nebenkosten-frist/');assert.deepEqual(s.errors,[]);}finally{await s.context.close()}
+ });
+ await check('link id without consent and with personal values stays uncounted',async()=>{
+  let s=await session({choice:'deny'});try{await s.p.goto(origin+'/?fbclid=PRIVATE_TEST_ID#helfer');await s.p.waitForTimeout(100);assert.equal(s.requests.length,0);assert.equal(s.p.url(),origin+'/#helfer');}finally{await s.context.close()}
+  s=await session({choice:'allow'});try{for(const x of ['/?fbclid=1&email=PRIVATE_TEST_VALUE','/?utm_source=ig&utm_medium=social&utm_content=PRIVATE_TEST_VALUE','/?utm_source=ig&utm_source=ig&utm_medium=social&utm_content=link_in_bio']){await s.p.goto(origin+x);await s.p.waitForTimeout(100);assert.equal(s.requests.length,0,x);}}finally{await s.context.close()}
  });
  const pinterestQuery='?utm_source=Pinterest&utm_medium=organic';
  await check('observed Pinterest link counts only after consent and excludes form values',async()=>{
